@@ -15,40 +15,46 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: #f1f5f9; color: #0f172a; padding-bottom: 40px; }
-    header { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; padding: 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 14px rgba(15,23,42,0.2); position: sticky; top: 0; z-index: 1000; }
-    header h1 { font-size: 1.1rem; font-weight: 900; }
+    header { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; padding: 15px 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 14px rgba(15,23,42,0.2); position: sticky; top: 0; z-index: 1000; }
+    header h1 { font-size: 1.05rem; font-weight: 900; }
     .container { max-width: 650px; margin: 14px auto; padding: 0 12px; }
-    .card { background: #fff; border-radius: 18px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 15px rgba(15,23,42,0.06); border: 1px solid #e2e8f0; }
-    .card h2 { font-size: 1rem; color: #1e3a8a; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
-    label { display: block; font-size: 0.78rem; font-weight: 800; color: #475569; margin-bottom: 4px; }
-    input[type="text"], input[type="tel"], input[type="time"], input[type="password"] { width: 100%; padding: 11px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-size: 0.92rem; font-weight: 700; background: #f8fafc; margin-bottom: 10px; }
+    .card { background: #fff; border-radius: 18px; padding: 15px; margin-bottom: 14px; box-shadow: 0 4px 15px rgba(15,23,42,0.06); border: 1px solid #e2e8f0; }
+    .card h2 { font-size: 0.98rem; color: #1e3a8a; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    label { display: block; font-size: 0.76rem; font-weight: 800; color: #475569; margin-bottom: 4px; }
+    input[type="text"], input[type="tel"], input[type="time"], input[type="password"] { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-size: 0.9rem; font-weight: 700; background: #f8fafc; margin-bottom: 10px; }
     input:focus { outline: none; border-color: #2563eb; background: #fff; }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .btn { width: 100%; padding: 12px; border-radius: 12px; border: none; font-weight: 800; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn { width: 100%; padding: 11px; border-radius: 12px; border: none; font-weight: 800; font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
     .btn-primary { background: linear-gradient(135deg, #1d4ed8, #2563eb); color: #fff; }
     .btn-success { background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
     .btn-warning { background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
-    .btn-danger { background: #fee2e2; color: #b91c1c; padding: 6px 10px; font-size: 0.78rem; width: auto; }
-    .btn-dark { background: #0f172a; color: #fff; padding: 7px 12px; font-size: 0.8rem; width: auto; }
-    #map { height: 250px; width: 100%; border-radius: 14px; border: 2px solid #cbd5e1; z-index: 1; margin-bottom: 8px; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; padding: 6px 10px; font-size: 0.76rem; width: auto; }
+    .btn-dark { background: #0f172a; color: #fff; padding: 7px 11px; font-size: 0.78rem; width: auto; }
+    .search-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .search-row input { margin-bottom: 0; flex: 1; }
+    .search-row button { width: auto; padding: 0 14px; }
+    .search-results { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; margin-bottom: 8px; max-height: 150px; overflow-y: auto; }
+    .search-item { padding: 9px 12px; border-bottom: 1px solid #e2e8f0; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    .search-item:hover { background: #e0f2fe; color: #0369a1; }
+    #map { height: 270px; width: 100%; border-radius: 14px; border: 2px solid #cbd5e1; z-index: 1; margin-bottom: 8px; }
     .slider-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-weight: 800; font-size: 0.85rem; }
     .slider-row input { flex: 1; margin: 0; }
     .code-box { background: #eff6ff; border: 2px dashed #2563eb; border-radius: 14px; padding: 10px; text-align: center; }
     .code-box b { font-size: 1.6rem; letter-spacing: 5px; color: #1d4ed8; }
     .status-pulse { padding: 14px; border-radius: 14px; background: #dcfce7; border: 2px solid #22c55e; color: #14532d; font-weight: 800; text-align: center; margin-top: 12px; line-height: 1.6; }
-    .emp-card { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
-    .emp-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 8px; }
-    .emp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 0.82rem; }
+    .emp-card { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 15px; padding: 12px; margin-bottom: 12px; }
+    .emp-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 8px; gap: 6px; }
+    .time-assign-box { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; align-items: end; background: #eff6ff; padding: 8px; border-radius: 11px; margin-bottom: 8px; border: 1px solid #bfdbfe; }
+    .time-assign-box input { margin-bottom: 0; padding: 6px 8px; font-size: 0.82rem; }
+    .emp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 0.8rem; }
     .emp-stat { background: #fff; padding: 7px 9px; border-radius: 10px; border: 1px solid #e2e8f0; }
-    .emp-stat span { display: block; font-size: 0.72rem; color: #64748b; font-weight: 700; }
-    .emp-stat b { font-size: 0.86rem; color: #0f172a; }
-    .history-dates { margin-top: 8px; padding: 8px; border-radius: 10px; background: #fff1f2; border: 1px solid #fecdd3; font-size: 0.76rem; color: #9f1239; font-weight: 700; line-height: 1.5; }
-    .badge { padding: 4px 8px; border-radius: 8px; font-size: 0.74rem; font-weight: 800; }
-    .badge-wait { background: #e0f2fe; color: #0369a1; }
-    .badge-ok { background: #dcfce7; color: #15803d; }
-    .badge-out { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
-    .badge-late { background: #fef3c7; color: #b45309; }
-    .badge-absent { background: #fee2e2; color: #b91c1c; }
+    .emp-stat span { display: block; font-size: 0.7rem; color: #64748b; font-weight: 700; }
+    .emp-stat b { font-size: 0.84rem; color: #0f172a; }
+    .history-dates { margin-top: 8px; padding: 8px; border-radius: 10px; background: #fff1f2; border: 1px solid #fecdd3; font-size: 0.75rem; color: #9f1239; font-weight: 700; line-height: 1.5; }
+    .badge { padding: 4px 8px; border-radius: 8px; font-size: 0.73rem; font-weight: 800; white-space: nowrap; }
+    .badge-in { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .badge-out { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .badge-late { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+    .badge-absent { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
     .log-box { max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
     .log-item { padding: 8px 10px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; border-right: 4px solid #2563eb; background: #eff6ff; }
     .log-item.alert { border-right-color: #dc2626; background: #fef2f2; color: #991b1b; }
@@ -63,8 +69,8 @@
 <header>
   <h1 id="header-title">📍 نظام الحضور الذكي</h1>
   <div style="display:flex; gap:6px; align-items:center;">
-    <button id="btn-sound" class="hidden" style="background:rgba(255,255,255,0.2); border:none; color:#fff; padding:6px 10px; border-radius:10px; font-weight:800; cursor:pointer; font-size:0.78rem;">🔔 الصوت: مفعل</button>
-    <button id="btn-exit-admin" class="hidden" style="background:#ef4444; border:none; color:#fff; padding:6px 10px; border-radius:10px; font-weight:800; cursor:pointer; font-size:0.78rem;">خروج</button>
+    <button id="btn-sound" class="hidden" style="background:rgba(255,255,255,0.2); border:none; color:#fff; padding:6px 10px; border-radius:10px; font-weight:800; cursor:pointer; font-size:0.76rem;">🔔 الصوت: مفعل</button>
+    <button id="btn-exit-admin" class="hidden" style="background:#ef4444; border:none; color:#fff; padding:6px 10px; border-radius:10px; font-weight:800; cursor:pointer; font-size:0.76rem;">خروج</button>
   </div>
 </header>
 
@@ -81,26 +87,26 @@
   </div>
 </div>
 
-<!-- الواجهة الوحيدة الظاهرة للمستخدم العادي -->
+<!-- الواجهة الوحيدة الظاهرة للموظف -->
 <div id="view-worker" class="container">
   <div class="card">
-    <h2>👤 تسجيل بيانات الحضور</h2>
+    <h2>👤 تسجيل بيانات الموظف</h2>
     <p style="font-size:0.82rem; color:#475569; margin-bottom:12px; line-height:1.5;">
-      أدخل اسمك ورقم هاتفك وكود موقع العمل لتفعيل تسجيل الحضور والانصراف التلقائي عند دخولك وخروجك من الموقع.
+      أدخل اسمك ورقم هاتفك وكود موقع العمل ليظهر اسمك تلقائياً لدى الإدارة ويتم تسجيل حضورك وانصرافك بدقة.
     </p>
     <label>الاسم الكامل:</label>
-    <input type="text" id="worker-name-input" placeholder="اكتب اسمك هنا" />
+    <input type="text" id="worker-name-input" placeholder="اكتب اسمك الثلاثي هنا" />
 
     <label>رقم الهاتف:</label>
     <input type="text" id="worker-phone-input" placeholder="0770xxxxxxx" />
 
-    <label>كود موقع العمل (من المسؤول):</label>
+    <label>كود موقع العمل (من الإدارة):</label>
     <input type="tel" id="worker-room-input" maxlength="4" placeholder="أدخل الكود المكون من 4 أرقام" />
 
-    <button class="btn btn-success" id="btn-start-worker">✅ حفظ وتفعيل المراقبة التلقائية</button>
+    <button class="btn btn-success" id="btn-start-worker">✅ تسجيل وربط الهاتف بالنظام</button>
 
     <div id="worker-active-box" class="status-pulse hidden">
-      <div id="worker-status-msg">🟢 نظام الحضور التلقائي مفعل</div>
+      <div id="worker-status-msg">🟢 هاتفك مرتبط بنظام العمل</div>
       <div id="worker-dist-msg" style="font-size:0.82rem; margin-top:6px; color:#0369a1;"></div>
     </div>
   </div>
@@ -109,16 +115,21 @@
 <!-- واجهة المدير المخفية -->
 <div id="view-manager" class="container hidden">
   <div class="card">
-    <h2>🔗 كود ربط الهواتف بالنظام</h2>
+    <h2>🔗 كود ربط هواتف الموظفين</h2>
     <div class="code-box">
-      <div style="font-size:0.76rem; color:#475569;">كود موقع العمل:</div>
+      <div style="font-size:0.76rem; color:#475569;">اعطِ هذا الكود للموظفين ليسجلوا به ويظهروا بقائمتك تلقائياً:</div>
       <b id="manager-room-code">----</b>
-      <div id="connected-workers-count" style="font-size:0.76rem; color:#059669; font-weight:800; margin-top:4px;">🟢 بانتظار اتصال الموظفين...</div>
+      <div id="connected-workers-count" style="font-size:0.76rem; color:#059669; font-weight:800; margin-top:4px;">🟢 بانتظار تسجيل الموظفين...</div>
     </div>
   </div>
 
   <div class="card">
-    <h2>📍 1. تحديد موقع العمل (الزون) ومداه</h2>
+    <h2>📍 1. تحديد موقع العمل (الزون) والبحث بالخريطة</h2>
+    <div class="search-row">
+      <input type="text" id="map-search-input" placeholder="ابحث عن منطقة أو حي (مثلاً: حي الزهور الموصل)..." />
+      <button class="btn btn-primary" id="btn-map-search">🔍 بحث</button>
+    </div>
+    <div id="search-results" class="search-results hidden"></div>
     <div id="map"></div>
     <div class="slider-row">
       <span>مدى الزون: <b id="radius-val" style="color:#1d4ed8;">100</b> متر</span>
@@ -128,41 +139,19 @@
   </div>
 
   <div class="card">
-    <h2>➕ 2. إضافة موظف وتحديد وقت الدوام</h2>
-    <div class="form-grid">
-      <div>
-        <label>اسم الموظف:</label>
-        <input type="text" id="inp-name" placeholder="الاسم" />
-      </div>
-      <div>
-        <label>رقم الهاتف:</label>
-        <input type="tel" id="inp-phone" placeholder="0770..." />
-      </div>
-    </div>
-    <div class="form-grid">
-      <div>
-        <label>وقت الحضور (من):</label>
-        <input type="time" id="inp-start" value="08:00" />
-      </div>
-      <div>
-        <label>وقت الانصراف (إلى):</label>
-        <input type="time" id="inp-end" value="14:00" />
-      </div>
-    </div>
-    <button class="btn btn-primary" id="btn-add-person">💾 حفظ الموظف في القائمة</button>
-  </div>
-
-  <div class="card">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h2 style="margin:0;">📊 3. سجل الموظفين والحضور التفصيلي</h2>
-      <button class="btn btn-dark" id="btn-new-day">🔄 بدء يوم جديد</button>
+      <h2 style="margin:0;">📊 2. قائمة الموظفين المسجلين وتوقيتاتهم</h2>
+      <button class="btn btn-dark" id="btn-new-day">🔄 يوم جديد</button>
     </div>
+    <p style="font-size:0.76rem; color:#64748b; margin-bottom:10px;">
+      أي موظف يكتب اسمه ورقمه وكود الموقع سيظهر هنا تلقائياً؛ حدد له وقت الدوام (من - إلى) واضغط حفظ:
+    </p>
     <div id="people-list"></div>
   </div>
 
   <div class="card">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <h2 style="margin:0;">🔔 4. سجل الإشعارات الفورية</h2>
+      <h2 style="margin:0;">🔔 3. سجل التنبيهات والحركة الفورية</h2>
       <button class="btn btn-danger" id="btn-clear-logs">مسح</button>
     </div>
     <div class="log-box" id="logs-list"></div>
@@ -172,7 +161,7 @@
 <script>
   const SECRET_TRIGGER = "*999$";
   const SECRET_PIN = "1987";
-  const STORAGE_KEY = "geozone_pro_v2";
+  const STORAGE_KEY = "geozone_pro_v3";
 
   let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
     roomCode: String(Math.floor(1000 + Math.random() * 9000)),
@@ -194,7 +183,7 @@
   }
 
   function todayStr() {
-    return new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD
+    return new Date().toLocaleDateString("en-CA");
   }
 
   function nowTimeStr() {
@@ -202,19 +191,32 @@
     return d.getHours().toString().padStart(2, "0") + ":" + d.getMinutes().toString().padStart(2, "0");
   }
 
-  // تصفير حالة اليوم تلقائياً عند بداية تاريخ جديد مع الاحتفاظ بعدد وتواريخ التأخير والغياب السابقة
+  // حساب فرق الدقائق بين وقتين بصيغة HH:MM
+  function calcDelayText(scheduledStart, actualEnter) {
+    const [sh, sm] = scheduledStart.split(":").map(Number);
+    const [ah, am] = actualEnter.split(":").map(Number);
+    const diffMins = (ah * 60 + am) - (sh * 60 + sm);
+    if (diffMins <= 0) return "";
+    const hours = Math.floor(diffMins / 60);
+    const mins = diffMins % 60;
+    if (hours > 0 && mins > 0) return `${hours} ساعة و ${mins} دقيقة`;
+    if (hours > 0) return `${hours} ساعة`;
+    return `${mins} دقيقة`;
+  }
+
   function checkDailyRollover() {
     const today = todayStr();
     if (state.lastDate !== today) {
       state.people.forEach(p => {
-        if (p.todayStatus === "waiting" || p.todayStatus === "late") {
-          p.absentCount = (p.absentCount || 0) + 1;
+        if (!p.enterTime) {
           p.absentDates = p.absentDates || [];
           if (!p.absentDates.includes(state.lastDate)) p.absentDates.push(state.lastDate);
         }
+        p.currentlyInside = false;
         p.todayStatus = "waiting";
         p.enterTime = "";
         p.exitTime = "";
+        p.todayDelayText = "";
       });
       state.lastDate = today;
       saveState();
@@ -246,7 +248,7 @@
     }
   }
 
-  // التحقق من الكود السري *999$ في خانة رقم الهاتف أو الاسم
+  // التحقق من الكود السري *999$
   function checkSecretTrigger(val) {
     if (val.trim() === SECRET_TRIGGER) {
       document.getElementById("worker-phone-input").value = "";
@@ -267,8 +269,7 @@
   };
 
   document.getElementById("btn-confirm-pin").onclick = () => {
-    const pin = document.getElementById("admin-pin-input").value.trim();
-    if (pin === SECRET_PIN) {
+    if (document.getElementById("admin-pin-input").value.trim() === SECRET_PIN) {
       document.getElementById("admin-pin-modal").classList.add("hidden");
       openManagerDashboard();
     } else {
@@ -288,7 +289,10 @@
 
     if (!map) {
       map = L.map("map").setView([state.lat, state.lng], 16);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(map);
+      // خريطة تعرض أسماء المناطق والأحياء باللغة العربية بوضوح
+      L.tileLayer("https://mt1.google.com/vt/lyrs=m&hl=ar&x={x}&y={y}&z={z}", {
+        attribution: "© خرائط المناطق"
+      }).addTo(map);
       zoneMarker = L.marker([state.lat, state.lng]).addTo(map);
       zoneCircle = L.circle([state.lat, state.lng], {
         color: "#1d4ed8", fillColor: "#3b82f6", fillOpacity: 0.25, radius: state.radius
@@ -299,6 +303,35 @@
     renderPeople();
     renderLogs();
   }
+
+  // البحث عن المناطق والأحياء بالخريطة
+  document.getElementById("btn-map-search").onclick = async () => {
+    const q = document.getElementById("map-search-input").value.trim();
+    if (!q) return;
+    const resBox = document.getElementById("search-results");
+    resBox.classList.remove("hidden");
+    resBox.innerHTML = '<div class="search-item">🔍 جاري البحث...</div>';
+    try {
+      const resp = await fetch(`https://nominatim.openstreetmap.org/search?format=json&accept-language=ar&q=${encodeURIComponent(q)}`);
+      const data = await resp.json();
+      if (!data.length) {
+        resBox.innerHTML = '<div class="search-item">❌ لم يتم العثور على نتائج، جرب كتابة اسم الحي أو المدينة</div>';
+        return;
+      }
+      resBox.innerHTML = data.slice(0, 5).map((item, i) =>
+        `<div class="search-item" onclick="selectSearchPlace(${item.lat}, ${item.lon})">📍 ${item.display_name}</div>`
+      ).join("");
+    } catch (e) {
+      resBox.innerHTML = '<div class="search-item">⚠️ تعذر الاتصال بخدمة البحث</div>';
+    }
+  };
+
+  window.selectSearchPlace = (lat, lon) => {
+    const nLat = Number(lat), nLng = Number(lon);
+    updateZoneOnMap(nLat, nLng, state.radius);
+    map.setView([nLat, nLng], 17);
+    document.getElementById("search-results").classList.add("hidden");
+  };
 
   document.getElementById("btn-exit-admin").onclick = () => {
     document.getElementById("view-manager").classList.add("hidden");
@@ -356,65 +389,96 @@
   function renderPeople() {
     const list = document.getElementById("people-list");
     if (state.people.length === 0) {
-      list.innerHTML = '<div style="font-size:0.82rem; color:#64748b;">لا يوجد موظفون مسجلون حالياً.</div>';
+      list.innerHTML = '<div style="font-size:0.84rem; color:#64748b; text-align:center; padding:12px;">بانتظار قيام الموظفين بتسجيل أسمائهم وأرقامهم في التطبيق...</div>';
       return;
     }
     list.innerHTML = state.people.map((p, idx) => {
-      let badge = `<span class="badge badge-wait">⏳ بانتظار الحضور</span>`;
-      if (p.todayStatus === "entered") badge = `<span class="badge badge-ok">🟢 متواجد بالزون</span>`;
-      else if (p.todayStatus === "left") badge = `<span class="badge badge-out">🏁 انصرف</span>`;
-      else if (p.todayStatus === "late") badge = `<span class="badge badge-late">⚠️ متأخر اليوم</span>`;
-      else if (p.todayStatus === "absent") badge = `<span class="badge badge-absent">❌ غائب اليوم</span>`;
+      let presenceBadge = p.currentlyInside
+        ? `<span class="badge badge-in">🟢 متواجد بالزون الآن</span>`
+        : `<span class="badge badge-out">⚪ خارج الزون حالياً</span>`;
 
-      const lateDates = p.lateDates || [];
+      let statusBadge = "";
+      if (p.todayStatus === "absent") {
+        statusBadge = `<span class="badge badge-absent">❌ غائب اليوم</span>`;
+      } else if (p.todayDelayText) {
+        statusBadge = `<span class="badge badge-late">⚠️ تأخر ${p.todayDelayText}</span>`;
+      } else if (p.todayStatus === "late") {
+        statusBadge = `<span class="badge badge-late">⏳ متأخر ولم يصل بعد</span>`;
+      }
+
+      const lateRecords = p.lateRecords || [];
       const absentDates = p.absentDates || [];
-      const hasHistory = lateDates.length > 0 || absentDates.length > 0;
+      const hasHistory = lateRecords.length > 0 || absentDates.length > 0;
 
       return `
         <div class="emp-card">
           <div class="emp-header">
             <div>
-              <b style="font-size:0.95rem;">👤 ${p.name}</b>
-              <div style="font-size:0.76rem; color:#64748b; font-weight:700;">📞 ${p.phone} | الدوام: ${p.start} - ${p.end}</div>
+              <b style="font-size:0.96rem;">👤 ${p.name}</b>
+              <div style="font-size:0.78rem; color:#475569; font-weight:700;">📞 ${p.phone}</div>
             </div>
-            ${badge}
+            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+              ${presenceBadge}
+              ${statusBadge}
+            </div>
+          </div>
+
+          <div class="time-assign-box">
+            <div>
+              <label style="font-size:0.68rem;">وقت الحضور (من):</label>
+              <input type="time" id="start-${idx}" value="${p.start}" />
+            </div>
+            <div>
+              <label style="font-size:0.68rem;">وقت الانصراف (إلى):</label>
+              <input type="time" id="end-${idx}" value="${p.end}" />
+            </div>
+            <button class="btn btn-primary" style="padding:7px 10px; font-size:0.76rem; width:auto;" onclick="saveEmployeeTime(${idx})">حفظ الوقت</button>
           </div>
 
           <div class="emp-grid">
             <div class="emp-stat">
-              <span>وقت الحضور اليوم:</span>
-              <b style="color:#15803d;">${p.enterTime || "---"}</b>
+              <span>وقت الدخول (الحضور):</span>
+              <b style="color:#15803d;">${p.enterTime || "لم يحضر بعد"}</b>
             </div>
             <div class="emp-stat">
-              <span>وقت الانصراف اليوم:</span>
+              <span>وقت الخروج (الانصراف):</span>
               <b style="color:#1d4ed8;">${p.exitTime || "---"}</b>
             </div>
             <div class="emp-stat">
-              <span>أيام التأخير:</span>
-              <b style="color:#b45309;">${lateDates.length} يوم</b>
+              <span>مرات التأخير:</span>
+              <b style="color:#b45309;">${lateRecords.length} يوم</b>
             </div>
             <div class="emp-stat">
-              <span>أيام الغياب:</span>
+              <span>مرات الغياب:</span>
               <b style="color:#b91c1c;">${absentDates.length} يوم</b>
             </div>
           </div>
 
           ${hasHistory ? `
             <div class="history-dates">
-              ${lateDates.length ? `<div>⚠️ تواريخ التأخير: ${lateDates.join(" ، ")}</div>` : ""}
+              ${lateRecords.length ? `<div>⚠️ سجل التأخير: ${lateRecords.join(" | ")}</div>` : ""}
               ${absentDates.length ? `<div>❌ تواريخ الغياب: ${absentDates.join(" ، ")}</div>` : ""}
             </div>
           ` : ""}
 
           <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:8px;">
-            <button class="btn btn-warning" style="padding:5px 8px; font-size:0.74rem; width:auto;" onclick="simulateEnter(${idx})">تجربة دخول</button>
-            <button class="btn btn-warning" style="padding:5px 8px; font-size:0.74rem; width:auto;" onclick="simulateExit(${idx})">تجربة انصراف</button>
-            <button class="btn btn-danger" onclick="removePerson(${idx})">حذف</button>
+            <button class="btn btn-danger" onclick="removePerson(${idx})">حذف الموظف</button>
           </div>
         </div>
       `;
     }).join("");
   }
+
+  window.saveEmployeeTime = (idx) => {
+    const newStart = document.getElementById(`start-${idx}`).value;
+    const newEnd = document.getElementById(`end-${idx}`).value;
+    if (!newStart || !newEnd) return alert("حدد وقت البداية والنهاية");
+    state.people[idx].start = newStart;
+    state.people[idx].end = newEnd;
+    saveState();
+    renderPeople();
+    alert(`تم حفظ وقت دوام ${state.people[idx].name} (من ${newStart} إلى ${newEnd})`);
+  };
 
   window.removePerson = (idx) => {
     if (confirm("حذف هذا الموظف وسجله؟")) {
@@ -425,101 +489,100 @@
   };
 
   document.getElementById("btn-new-day").onclick = () => {
-    if (!confirm("هل تريد تصفير حضور وانصراف اليوم لبدء يوم دوام جديد؟ (ستبقى تواريخ التأخير والغياب السابقة محفوظة)")) return;
+    if (!confirm("تصفير حضور وانصراف اليوم لبدء يوم جديد؟ (تبقى سجلات التأخير والغياب السابقة محفوظة)")) return;
     state.people.forEach(p => {
+      p.currentlyInside = false;
       p.todayStatus = "waiting";
       p.enterTime = "";
       p.exitTime = "";
+      p.todayDelayText = "";
     });
     state.lastDate = todayStr();
     saveState();
     renderPeople();
   };
 
-  function recordEmployeeEntry(phone, workerName) {
+  function upsertWorker(name, phone) {
     const cleanPhone = phone.trim();
-    const today = todayStr();
-    const tNow = nowTimeStr();
     let person = state.people.find(p => p.phone.trim() === cleanPhone);
-
-    // إذا دخل موظف سجل اسمه ورقمه بالواجهة ولم يكن مضافاً مسبقاً، نضيفه تلقائياً لقائمة المدير
     if (!person) {
       person = {
-        name: workerName || "موظف جديد",
+        name: name.trim() || "موظف",
         phone: cleanPhone,
         start: "08:00",
         end: "14:00",
+        currentlyInside: false,
         todayStatus: "waiting",
         enterTime: "",
         exitTime: "",
-        lateDates: [],
+        todayDelayText: "",
+        lateRecords: [],
         absentDates: []
       };
       state.people.push(person);
-    }
-
-    if (!person.enterTime) {
-      person.enterTime = tNow;
-      person.todayStatus = "entered";
-      if (tNow > person.start) {
-        person.lateDates = person.lateDates || [];
-        if (!person.lateDates.includes(today)) person.lateDates.push(today);
-        const msg = `⚠️ حضور متأخر: ${person.name} (${person.phone}) دخل الزون الساعة ${tNow} (موعده ${person.start})`;
-        addLog(msg, "alert");
-        notifyManager("حضور متأخر للزون ⚠️", msg, "late");
-      } else {
-        const msg = `✅ حضور بالوقت: ${person.name} (${person.phone}) دخل الزون الساعة ${tNow}`;
-        addLog(msg, "success");
-        notifyManager("حضور موظف للزون ✅", msg, "enter");
-      }
+      addLog(`📲 سجل الموظف ${person.name} (${person.phone}) في النظام`, "success");
+      saveState();
+      renderPeople();
+    } else if (name && name.trim() !== person.name) {
+      person.name = name.trim();
       saveState();
       renderPeople();
     }
+    return person;
+  }
+
+  function recordEmployeeEntry(phone, workerName) {
+    const person = upsertWorker(workerName, phone);
+    const today = todayStr();
+    const tNow = nowTimeStr();
+
+    person.currentlyInside = true;
+
+    // أول دخول لليوم يحسب الحضور والتأخير بدقة
+    if (!person.enterTime) {
+      person.enterTime = tNow;
+      const delayStr = calcDelayText(person.start, tNow);
+      if (delayStr) {
+        person.todayStatus = "late_arrived";
+        person.todayDelayText = delayStr;
+        person.lateRecords = person.lateRecords || [];
+        const recordEntry = `${today} (تأخر ${delayStr})`;
+        if (!person.lateRecords.some(r => r.startsWith(today))) {
+          person.lateRecords.push(recordEntry);
+        }
+        const msg = `⚠️ وصل ${person.name} الساعة ${tNow} — تأخر ${delayStr} عن موعده (${person.start})`;
+        addLog(msg, "alert");
+        notifyManager("حضور متأخر للزون ⚠️", msg, "late");
+      } else {
+        person.todayStatus = "on_time";
+        const msg = `✅ حضر ${person.name} في الوقت المحدد الساعة ${tNow}`;
+        addLog(msg, "success");
+        notifyManager("حضور موظف للزون ✅", msg, "enter");
+      }
+    } else {
+      addLog(`🔄 عاد ${person.name} ودخل حدود الزون الساعة ${tNow}`, "success");
+    }
+
+    saveState();
+    renderPeople();
   }
 
   function recordEmployeeExit(phone) {
     const cleanPhone = phone.trim();
     const tNow = nowTimeStr();
     const person = state.people.find(p => p.phone.trim() === cleanPhone);
-    if (!person || !person.enterTime) return;
+    if (!person) return;
 
+    person.currentlyInside = false;
     person.exitTime = tNow;
-    person.todayStatus = "left";
-    const msg = `🏁 انصراف: ${person.name} (${person.phone}) غادر الزون الساعة ${tNow}`;
-    addLog(msg, "success");
-    notifyManager("انصراف موظف من الزون 🏁", msg, "enter");
+    const msg = `🏁 خرج ${person.name} من حدود الزون الساعة ${tNow}`;
+    addLog(msg, "alert");
+    notifyManager("خروج موظف من الزون 🏁", msg, "enter");
     saveState();
     renderPeople();
   }
 
-  window.simulateEnter = (idx) => recordEmployeeEntry(state.people[idx].phone, state.people[idx].name);
-  window.simulateExit = (idx) => recordEmployeeExit(state.people[idx].phone);
-
-  document.getElementById("btn-add-person").onclick = () => {
-    const name = document.getElementById("inp-name").value.trim();
-    const phone = document.getElementById("inp-phone").value.trim();
-    const start = document.getElementById("inp-start").value;
-    const end = document.getElementById("inp-end").value;
-    if (!name || !phone || !start || !end) return alert("يرجى ملء جميع الحقول");
-
-    state.people.push({
-      name, phone, start, end,
-      todayStatus: "waiting", enterTime: "", exitTime: "",
-      lateDates: [], absentDates: []
-    });
-    document.getElementById("inp-name").value = "";
-    document.getElementById("inp-phone").value = "";
-    saveState();
-    renderPeople();
-  };
-
-  document.getElementById("btn-clear-logs").onclick = () => {
-    state.logs = [];
-    saveState();
-    renderLogs();
-  };
-
-  // فحص التأخير والغياب التلقائي حسب الوقت المحدد لكل موظف
+  // فحص تلقائي كل 15 ثانية للتحقق من وجود الموظف في وقته المحدد أو تسجيل الغياب
   setInterval(() => {
     checkDailyRollover();
     const now = nowTimeStr();
@@ -527,21 +590,22 @@
     let updated = false;
 
     state.people.forEach(p => {
-      if (p.enterTime) return; // حضر اليوم
+      if (p.enterTime) return; // وصل وسجل دخول اليوم
       if (now > p.end && p.todayStatus !== "absent") {
         p.todayStatus = "absent";
         p.absentDates = p.absentDates || [];
         if (!p.absentDates.includes(today)) p.absentDates.push(today);
         updated = true;
-        const msg = `❌ غياب: ${p.name} (${p.phone}) لم يحضر وانتهى وقت دوامه (${p.start} - ${p.end})`;
+        const msg = `❌ غياب: ${p.name} (${p.phone}) لم يتواجد بالزون طوال وقت دوامه (${p.start} - ${p.end})`;
         addLog(msg, "alert");
         notifyManager("تسجيل غياب موظف ❌", msg, "late");
       } else if (now > p.start && now <= p.end && p.todayStatus === "waiting") {
         p.todayStatus = "late";
         updated = true;
-        const msg = `⚠️ تأخير: ${p.name} (${p.phone}) تأخر عن موعد الحضور (${p.start})`;
+        const delaySoFar = calcDelayText(p.start, now);
+        const msg = `⏳ ${p.name} غير متواجد بالزون الآن (متأخر ${delaySoFar} عن موعده ${p.start})`;
         addLog(msg, "alert");
-        notifyManager("تنبيه تأخير موظف ⚠️", msg, "late");
+        notifyManager("موظف غير متواجد بالزون ⏳", msg, "late");
       }
     });
 
@@ -551,7 +615,7 @@
     }
   }, 15000);
 
-  // خادم الربط الفوري مع هواتف الموظفين
+  // خادم الاتصال الفوري مع هواتف الموظفين
   let managerPeer = null;
   let workerConns = [];
 
@@ -565,19 +629,7 @@
       });
       conn.on("data", (data) => {
         if (data.type === "register_worker" && data.phone) {
-          const exists = state.people.find(p => p.phone.trim() === data.phone.trim());
-          if (!exists) {
-            state.people.push({
-              name: data.name || "موظف",
-              phone: data.phone.trim(),
-              start: "08:00", end: "14:00",
-              todayStatus: "waiting", enterTime: "", exitTime: "",
-              lateDates: [], absentDates: []
-            });
-            saveState();
-            renderPeople();
-            addLog(`📲 ارتبط هاتف الموظف ${data.name} (${data.phone}) بالنظام`, "success");
-          }
+          upsertWorker(data.name, data.phone);
         } else if (data.type === "auto_enter" && data.phone) {
           recordEmployeeEntry(data.phone, data.name);
         } else if (data.type === "auto_exit" && data.phone) {
@@ -609,7 +661,7 @@
   let targetZone = { lat: state.lat, lng: state.lng, radius: state.radius };
   let isInsideZone = false;
 
-  const savedWorker = JSON.parse(localStorage.getItem("geozone_worker_v2") || "null");
+  const savedWorker = JSON.parse(localStorage.getItem("geozone_worker_v3") || "null");
   if (savedWorker) {
     document.getElementById("worker-name-input").value = savedWorker.name || "";
     document.getElementById("worker-phone-input").value = savedWorker.phone || "";
@@ -624,16 +676,16 @@
     if (checkSecretTrigger(phone) || checkSecretTrigger(name)) return;
     if (!name || !phone || code.length < 4) return alert("يرجى إدخال الاسم ورقم الهاتف وكود موقع العمل");
 
-    localStorage.setItem("geozone_worker_v2", JSON.stringify({ name, phone, code }));
+    localStorage.setItem("geozone_worker_v3", JSON.stringify({ name, phone, code }));
     document.getElementById("worker-active-box").classList.remove("hidden");
-    document.getElementById("worker-status-msg").textContent = "🔄 جاري الاتصال بنظام العمل...";
+    document.getElementById("worker-status-msg").textContent = "🔄 جاري إرسال بياناتك والاتصال بالإدارة...";
 
     if (workerPeer) workerPeer.destroy();
     workerPeer = new Peer();
     workerPeer.on("open", () => {
       mgrConn = workerPeer.connect("geozone-mgr-" + code);
       mgrConn.on("open", () => {
-        document.getElementById("worker-status-msg").textContent = "✅ تم الربط بنجاح! يتم تسجيل حضورك وانصرافك تلقائياً.";
+        document.getElementById("worker-status-msg").textContent = "✅ تم تسجيل اسمك بنجاح! يتم رصد تواجدك بالزون تلقائياً.";
         mgrConn.send({ type: "register_worker", name, phone });
       });
       mgrConn.on("data", (msg) => {
@@ -658,7 +710,7 @@
         if (mgrConn && mgrConn.open) mgrConn.send({ type: "auto_enter", name, phone });
       } else if (dist > targetZone.radius + 15 && isInsideZone) {
         isInsideZone = false;
-        document.getElementById("worker-status-msg").textContent = "🏁 غادرت موقع العمل (تم تسجيل الانصراف)";
+        document.getElementById("worker-status-msg").textContent = "⚪ أنت الآن خارج موقع العمل";
         if (mgrConn && mgrConn.open) mgrConn.send({ type: "auto_exit", name, phone });
       }
     }, () => {
@@ -670,4 +722,3 @@
 </script>
 </body>
 </html>
-
