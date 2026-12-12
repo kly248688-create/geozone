@@ -14,22 +14,23 @@
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #f1f5f9; color: #0f172a; padding-bottom: 40px; }
+    html, body { overscroll-behavior-y: contain; background: #f1f5f9; color: #0f172a; padding-bottom: 40px; }
     header { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; padding: 15px 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 14px rgba(15,23,42,0.2); position: sticky; top: 0; z-index: 1000; }
     header h1 { font-size: 1.05rem; font-weight: 900; user-select: none; }
     .container { max-width: 650px; margin: 14px auto; padding: 0 12px; }
     .card { background: #fff; border-radius: 18px; padding: 15px; margin-bottom: 14px; box-shadow: 0 4px 15px rgba(15,23,42,0.06); border: 1px solid #e2e8f0; }
     .card h2 { font-size: 0.98rem; color: #1e3a8a; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
     label { display: block; font-size: 0.76rem; font-weight: 800; color: #475569; margin-bottom: 4px; }
-    input[type="text"], input[type="tel"], input[type="time"], input[type="password"] { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-size: 0.95rem; font-weight: 700; background: #f8fafc; margin-bottom: 10px; }
-    input:focus { outline: none; border-color: #2563eb; background: #fff; }
-    .btn { width: 100%; padding: 12px; border-radius: 12px; border: none; font-weight: 800; font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: 0.15s; }
+    input[type="text"], input[type="tel"], input[type="time"], input[type="password"], select { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-size: 0.9rem; font-weight: 700; background: #f8fafc; margin-bottom: 10px; }
+    input:focus, select:focus { outline: none; border-color: #2563eb; background: #fff; }
+    .btn { width: 100%; padding: 11px; border-radius: 12px; border: none; font-weight: 800; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: 0.15s; }
     .btn-primary { background: linear-gradient(135deg, #1d4ed8, #2563eb); color: #fff; }
     .btn-success { background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
     .btn-warning { background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
     .btn-danger { background: #fee2e2; color: #b91c1c; padding: 7px 12px; font-size: 0.78rem; width: auto; }
     .btn-dark { background: #0f172a; color: #fff; padding: 7px 12px; font-size: 0.78rem; width: auto; }
     .btn-outline { background: #f8fafc; color: #1e3a8a; border: 1.5px solid #bfdbfe; padding: 8px 12px; font-size: 0.8rem; width: auto; }
+    .btn-mini { padding: 4px 7px; font-size: 0.72rem; border-radius: 7px; width: auto; }
 
     .map-box { height: 270px; width: 100%; border-radius: 14px; border: 2px solid #cbd5e1; z-index: 1; margin-bottom: 10px; }
     .search-row { display: flex; gap: 6px; margin-bottom: 8px; }
@@ -54,9 +55,9 @@
     .emp-row-info b { font-size: 0.96rem; display: block; color: #0f172a; }
     .emp-row-info span { font-size: 0.76rem; color: #64748b; font-weight: 700; }
 
-    .days-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.78rem; }
-    .days-table th { background: #f1f5f9; color: #475569; padding: 8px 6px; text-align: right; border-bottom: 2px solid #cbd5e1; }
-    .days-table td { padding: 8px 6px; border-bottom: 1px solid #e2e8f0; font-weight: 700; }
+    .days-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.76rem; }
+    .days-table th { background: #f1f5f9; color: #475569; padding: 8px 5px; text-align: right; border-bottom: 2px solid #cbd5e1; }
+    .days-table td { padding: 8px 5px; border-bottom: 1px solid #e2e8f0; font-weight: 700; vertical-align: middle; }
     .summary-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 2px dashed #cbd5e1; }
     .sum-box { padding: 10px; border-radius: 12px; text-align: center; font-weight: 800; }
     .sum-absent { background: #fee2e2; color: #b91c1c; }
@@ -75,7 +76,7 @@
     .code-box b { font-size: 1.4rem; letter-spacing: 4px; color: #1d4ed8; }
 
     .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.8); display: flex; align-items: center; justify-content: center; z-index: 3000; padding: 16px; }
-    .modal-box { background: #fff; border-radius: 20px; padding: 20px; width: 100%; max-width: 360px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+    .modal-box { background: #fff; border-radius: 20px; padding: 20px; width: 100%; max-width: 370px; text-align: right; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -91,13 +92,50 @@
 
 <!-- نافذة الرقم السري للمدير (1987) -->
 <div id="admin-pin-modal" class="modal-overlay hidden">
-  <div class="modal-box">
+  <div class="modal-box" style="text-align:center;">
     <h3 style="margin-bottom:6px; color:#0f172a;">🔐 تأكيد دخول المدير</h3>
     <p style="font-size:0.82rem; color:#64748b; margin-bottom:12px;">أدخل الرقم السري للمتابعة:</p>
     <input type="tel" id="admin-pin-input" maxlength="6" placeholder="****" style="text-align:center; font-size:1.4rem; letter-spacing:6px;" />
     <div style="display:flex; gap:8px;">
       <button class="btn btn-primary" id="btn-confirm-pin">دخول</button>
       <button class="btn btn-danger" style="width:100%;" id="btn-cancel-pin">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة تعديل سجل يوم محدد للموظف (للمدير) -->
+<div id="edit-record-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <h3 style="margin-bottom:4px; color:#0f172a;">✏️ تعديل سجل اليوم</h3>
+    <p id="edit-rec-date-label" style="font-size:0.8rem; color:#1d4ed8; font-weight:800; margin-bottom:12px;">التاريخ: ---</p>
+
+    <label>حالة اليوم:</label>
+    <select id="edit-rec-status">
+      <option value="on_time">✅ حاضر بالوقت (بدون تأخير)</option>
+      <option value="late">⚠️ متأخر</option>
+      <option value="absent">❌ غائب</option>
+      <option value="waiting">⏳ بانتظار الموعد</option>
+    </select>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <div>
+        <label>وقت الحضور:</label>
+        <input type="time" id="edit-rec-enter" />
+      </div>
+      <div>
+        <label>وقت الانصراف:</label>
+        <input type="time" id="edit-rec-exit" />
+      </div>
+    </div>
+
+    <div id="edit-delay-group">
+      <label>ملاحظة / مدة التأخير:</label>
+      <input type="text" id="edit-rec-delay" placeholder="مثلاً: 15 دقيقة" />
+    </div>
+
+    <div style="display:flex; gap:8px; margin-top:6px;">
+      <button class="btn btn-success" id="btn-save-rec-edit">💾 حفظ التعديل</button>
+      <button class="btn btn-danger" style="width:100%;" id="btn-close-rec-edit">إلغاء</button>
     </div>
   </div>
 </div>
@@ -225,7 +263,7 @@
       <button class="btn btn-primary" id="btn-save-emp-time" style="padding:8px 12px; font-size:0.78rem; width:auto;">حفظ الوقت</button>
     </div>
 
-    <h3 style="font-size:0.88rem; color:#1e3a8a; margin-bottom:6px;">📅 سجل الحضور والتأخير والغياب اليومي:</h3>
+    <h3 style="font-size:0.86rem; color:#1e3a8a; margin-bottom:6px;">📅 سجل الأيام (يمكنك تعديل أو حذف أي غياب أو تأخير):</h3>
     <div style="overflow-x:auto;">
       <table class="days-table">
         <thead>
@@ -233,7 +271,8 @@
             <th>التاريخ</th>
             <th>الحضور</th>
             <th>الانصراف</th>
-            <th>الحالة / مدة التأخير</th>
+            <th>الحالة / التأخير</th>
+            <th>إجراء</th>
           </tr>
         </thead>
         <tbody id="det-days-tbody"></tbody>
@@ -259,7 +298,8 @@
 
 <script>
   const SECRET_PIN = "1987";
-  const STORAGE_KEY = "geozone_pro_v6";
+  const STORAGE_KEY = "geozone_pro_v7";
+  const ADMIN_SESSION_KEY = "geozone_admin_unlocked";
 
   let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
     roomCode: String(Math.floor(1000 + Math.random() * 9000)),
@@ -273,6 +313,7 @@
 
   let soundOn = true;
   let selectedEmpPhone = null;
+  let editingRecordIndex = null;
 
   function saveState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -288,6 +329,7 @@
   }
 
   function calcDelayText(scheduledStart, actualEnter) {
+    if (!scheduledStart || !actualEnter) return "";
     const [sh, sm] = scheduledStart.split(":").map(Number);
     const [ah, am] = actualEnter.split(":").map(Number);
     const diffMins = (ah * 60 + am) - (sh * 60 + sm);
@@ -299,7 +341,6 @@
     return `${mins} دقيقة`;
   }
 
-  // المتابعة الأوتوماتيكية المستمرة: إغلاق اليوم المنتهي وبدء يوم جديد تلقائياً عند تغير التاريخ
   function runAutoScheduler() {
     const today = todayStr();
     const now = nowTimeStr();
@@ -308,7 +349,6 @@
     state.people.forEach(p => {
       p.records = p.records || [];
 
-      // 1. أي يوم سابق لم يسجل فيه حضور يُغلق تلقائياً كـ غائب
       p.records.forEach(r => {
         if (r.date < today && r.status === "waiting") {
           r.status = "absent";
@@ -316,15 +356,13 @@
         }
       });
 
-      // 2. إذا دخل تاريخ يوم جديد، يبدأ سجل اليوم الجديد أوتوماتيكياً
-      if (!p.records.some(r => r.date === today)) {
+      if (!p.records.some(r => r.date === today) && !p.deletedToday) {
         p.records.unshift({ date: today, enterTime: "", exitTime: "", status: "waiting", delayText: "" });
         changed = true;
       }
 
-      // 3. فحص انتهاء وقت الدوام لليوم الحالي لتسجيل الغياب أوتوماتيكياً
       const todayRec = p.records.find(r => r.date === today);
-      if (todayRec && !todayRec.enterTime && now > p.end && todayRec.status !== "absent") {
+      if (todayRec && !todayRec.enterTime && now > p.end && todayRec.status === "waiting") {
         todayRec.status = "absent";
         changed = true;
         notifyManager("تسجيل غياب أوتوماتيكي ❌", `${p.name} لم يحضر وانتهى وقت دوامه (${p.end})`, "late");
@@ -332,6 +370,7 @@
     });
 
     if (state.lastDate !== today) {
+      state.people.forEach(p => { p.deletedToday = false; });
       state.lastDate = today;
       changed = true;
     }
@@ -420,6 +459,9 @@
   let mgrMap = null, mgrMarker = null, mgrCircle = null;
 
   function openManagerDashboard() {
+    // حفظ حالة دخول المدير في الجلسة حتى لا يخرج عند سحب أو تحديث الصفحة
+    sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+
     if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
     document.getElementById("view-worker").classList.add("hidden");
     document.getElementById("view-manager").classList.remove("hidden");
@@ -514,7 +556,9 @@
     document.getElementById("search-results").classList.add("hidden");
   };
 
+  // الخروج اليدوي فقط عند الضغط على زر خروج
   document.getElementById("btn-exit-admin").onclick = () => {
+    sessionStorage.removeItem(ADMIN_SESSION_KEY);
     document.getElementById("view-manager").classList.add("hidden");
     document.getElementById("view-worker").classList.remove("hidden");
     document.getElementById("btn-sound").classList.add("hidden");
@@ -583,13 +627,13 @@
     let totalAbsent = 0;
     let totalLate = 0;
 
-    tbody.innerHTML = (p.records || []).map(r => {
+    tbody.innerHTML = (p.records || []).map((r, rIdx) => {
       let stateHtml = `<span style="color:#64748b;">⏳ بانتظار الموعد</span>`;
       if (r.status === "on_time") {
         stateHtml = `<span style="color:#15803d;">✅ حاضر بالوقت</span>`;
       } else if (r.status === "late") {
         totalLate++;
-        stateHtml = `<span style="color:#b45309;">⚠️ متأخر (${r.delayText})</span>`;
+        stateHtml = `<span style="color:#b45309;">⚠️ متأخر (${r.delayText || "تأخير"})</span>`;
       } else if (r.status === "absent") {
         totalAbsent++;
         stateHtml = `<span style="color:#b91c1c;">❌ غائب</span>`;
@@ -601,12 +645,86 @@
           <td style="color:#15803d;">${r.enterTime || "---"}</td>
           <td style="color:#1d4ed8;">${r.exitTime || "---"}</td>
           <td>${stateHtml}</td>
+          <td>
+            <div style="display:flex; gap:4px;">
+              <button class="btn btn-warning btn-mini" onclick="openEditRecordModal(${rIdx})" title="تعديل">✏️</button>
+              <button class="btn btn-danger btn-mini" onclick="deleteDayRecord(${rIdx})" title="حذف">🗑️</button>
+            </div>
+          </td>
         </tr>
       `;
     }).join("");
 
     document.getElementById("det-total-absent").textContent = `${totalAbsent} يوم`;
     document.getElementById("det-total-late").textContent = `${totalLate} يوم`;
+  };
+
+  // ==================== تعديل وحذف سجل يوم محدد من جدول الموظف ====================
+  window.openEditRecordModal = (rIdx) => {
+    const p = state.people.find(x => x.phone === selectedEmpPhone);
+    if (!p || !p.records[rIdx]) return;
+    editingRecordIndex = rIdx;
+    const rec = p.records[rIdx];
+
+    document.getElementById("edit-rec-date-label").textContent = `الموظف: ${p.name} | التاريخ: ${rec.date}`;
+    document.getElementById("edit-rec-status").value = rec.status;
+    document.getElementById("edit-rec-enter").value = rec.enterTime || p.start;
+    document.getElementById("edit-rec-exit").value = rec.exitTime || "";
+    document.getElementById("edit-rec-delay").value = rec.delayText || "";
+
+    document.getElementById("edit-record-modal").classList.remove("hidden");
+  };
+
+  document.getElementById("btn-close-rec-edit").onclick = () => {
+    document.getElementById("edit-record-modal").classList.add("hidden");
+    editingRecordIndex = null;
+  };
+
+  document.getElementById("btn-save-rec-edit").onclick = () => {
+    const p = state.people.find(x => x.phone === selectedEmpPhone);
+    if (!p || editingRecordIndex === null) return;
+    const rec = p.records[editingRecordIndex];
+
+    const newStatus = document.getElementById("edit-rec-status").value;
+    const newEnter = document.getElementById("edit-rec-enter").value;
+    const newExit = document.getElementById("edit-rec-exit").value;
+    let newDelay = document.getElementById("edit-rec-delay").value.trim();
+
+    rec.status = newStatus;
+    if (newStatus === "absent" || newStatus === "waiting") {
+      rec.enterTime = "";
+      rec.exitTime = "";
+      rec.delayText = "";
+    } else {
+      rec.enterTime = newEnter || p.start;
+      rec.exitTime = newExit || "";
+      if (newStatus === "late") {
+        rec.delayText = newDelay || calcDelayText(p.start, rec.enterTime) || "تأخير";
+      } else {
+        rec.delayText = "";
+      }
+    }
+
+    saveState();
+    broadcastAllConfigs();
+    document.getElementById("edit-record-modal").classList.add("hidden");
+    editingRecordIndex = null;
+    openEmployeeDetail(p.phone);
+  };
+
+  window.deleteDayRecord = (rIdx) => {
+    const p = state.people.find(x => x.phone === selectedEmpPhone);
+    if (!p || !p.records[rIdx]) return;
+    const rec = p.records[rIdx];
+    if (!confirm(`هل تريد حذف سجل يوم (${rec.date}) من جدول ${p.name}؟`)) return;
+
+    if (rec.date === todayStr()) {
+      p.deletedToday = true;
+    }
+    p.records.splice(rIdx, 1);
+    saveState();
+    broadcastAllConfigs();
+    openEmployeeDetail(p.phone);
   };
 
   document.getElementById("btn-back-to-list").onclick = showPeopleList;
@@ -659,10 +777,14 @@
     const p = upsertWorker(name, phone);
     const today = todayStr();
     const tNow = nowTimeStr();
-    const rec = p.records.find(r => r.date === today);
+    let rec = p.records.find(r => r.date === today);
+    if (!rec) {
+      rec = { date: today, enterTime: "", exitTime: "", status: "waiting", delayText: "" };
+      p.records.unshift(rec);
+    }
 
     p.currentlyInside = true;
-    if (rec && !rec.enterTime) {
+    if (!rec.enterTime) {
       rec.enterTime = tNow;
       const delay = calcDelayText(p.start, tNow);
       if (delay) {
@@ -695,7 +817,6 @@
     else renderPeopleList();
   }
 
-  // فحص أوتوماتيكي كل 10 ثواني لتحديث اليوم وتسجيل الغياب عند انتهاء الوقت تلقائياً
   setInterval(runAutoScheduler, 10000);
 
   // ==================== خادم الاتصال P2P ====================
@@ -879,7 +1000,7 @@
     }
     if (!name || !phone || code.length < 4) return alert("يرجى إدخال الاسم ورقم الهاتف وكود موقع العمل");
 
-    localStorage.setItem("geozone_worker_v6", JSON.stringify({ name, phone, code }));
+    localStorage.setItem("geozone_worker_v7", JSON.stringify({ name, phone, code }));
     initWorkerDashboard(name, phone, code);
   };
 
@@ -888,12 +1009,17 @@
     document.getElementById("worker-setup-card").classList.remove("hidden");
   };
 
-  const savedWorker = JSON.parse(localStorage.getItem("geozone_worker_v6") || "null");
-  if (savedWorker && savedWorker.name && savedWorker.phone && savedWorker.code) {
-    document.getElementById("worker-name-input").value = savedWorker.name;
-    document.getElementById("worker-phone-input").value = savedWorker.phone;
-    document.getElementById("worker-room-input").value = savedWorker.code;
-    initWorkerDashboard(savedWorker.name, savedWorker.phone, savedWorker.code);
+  // إذا كان المدير داخل الجلسة، تفتح لوحته مباشرة حتى لو حدث الصفحة
+  if (sessionStorage.getItem(ADMIN_SESSION_KEY) === "1") {
+    openManagerDashboard();
+  } else {
+    const savedWorker = JSON.parse(localStorage.getItem("geozone_worker_v7") || "null");
+    if (savedWorker && savedWorker.name && savedWorker.phone && savedWorker.code) {
+      document.getElementById("worker-name-input").value = savedWorker.name;
+      document.getElementById("worker-phone-input").value = savedWorker.phone;
+      document.getElementById("worker-room-input").value = savedWorker.code;
+      initWorkerDashboard(savedWorker.name, savedWorker.phone, savedWorker.code);
+    }
   }
 
   initManagerServer();
