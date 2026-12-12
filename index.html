@@ -71,7 +71,7 @@
     .badge-late { background: #fef3c7; color: #b45309; }
     .badge-absent { background: #fee2e2; color: #b91c1c; }
 
-    .code-box { background: #eff6ff; border: 2px dashed #2563eb; border-radius: 14px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .code-box { background: #eff6ff; border: 2px dashed #2563eb; border-radius: 14px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .code-box b { font-size: 1.4rem; letter-spacing: 4px; color: #1d4ed8; }
 
     .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.8); display: flex; align-items: center; justify-content: center; z-index: 3000; padding: 16px; }
@@ -168,17 +168,14 @@
 <!-- ==================== واجهة المدير المخفية ==================== -->
 <div id="view-manager" class="container hidden">
   <div class="card" style="padding:12px;">
-    <div class="code-box" style="margin-bottom:8px;">
+    <div class="code-box">
       <div>
         <div style="font-size:0.74rem; color:#475569; font-weight:700;">كود ربط الموظفين:</div>
         <div id="connected-workers-count" style="font-size:0.74rem; color:#059669; font-weight:800;">🟢 الهواتف المتصلة: 0</div>
       </div>
       <b id="manager-room-code">----</b>
     </div>
-    <div style="display:flex; gap:6px;">
-      <button class="btn btn-outline" id="btn-toggle-map" style="flex:1;">🗺️ تعديل موقع الزون</button>
-      <button class="btn btn-dark" id="btn-new-day">🔄 يوم جديد</button>
-    </div>
+    <button class="btn btn-outline" id="btn-toggle-map" style="width:100%;">🗺️ تعديل موقع الزون</button>
   </div>
 
   <div id="manager-map-section" class="card">
@@ -200,7 +197,10 @@
   </div>
 
   <div id="manager-list-section" class="card">
-    <h2>👥 قائمة الموظفين (اضغط على الاسم للتفاصيل)</h2>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h2 style="margin:0;">👥 قائمة الموظفين (المتابعة التلقائية)</h2>
+      <span id="auto-date-badge" style="font-size:0.74rem; background:#e0f2fe; color:#0369a1; padding:4px 8px; border-radius:8px; font-weight:800;"></span>
+    </div>
     <div id="people-list"></div>
   </div>
 
@@ -259,7 +259,7 @@
 
 <script>
   const SECRET_PIN = "1987";
-  const STORAGE_KEY = "geozone_pro_v5";
+  const STORAGE_KEY = "geozone_pro_v6";
 
   let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
     roomCode: String(Math.floor(1000 + Math.random() * 9000)),
@@ -299,30 +299,56 @@
     return `${mins} دقيقة`;
   }
 
-  function syncDailyRecords() {
+  // المتابعة الأوتوماتيكية المستمرة: إغلاق اليوم المنتهي وبدء يوم جديد تلقائياً عند تغير التاريخ
+  function runAutoScheduler() {
     const today = todayStr();
+    const now = nowTimeStr();
     let changed = false;
+
     state.people.forEach(p => {
       p.records = p.records || [];
+
+      // 1. أي يوم سابق لم يسجل فيه حضور يُغلق تلقائياً كـ غائب
       p.records.forEach(r => {
         if (r.date < today && r.status === "waiting") {
           r.status = "absent";
           changed = true;
         }
       });
+
+      // 2. إذا دخل تاريخ يوم جديد، يبدأ سجل اليوم الجديد أوتوماتيكياً
       if (!p.records.some(r => r.date === today)) {
         p.records.unshift({ date: today, enterTime: "", exitTime: "", status: "waiting", delayText: "" });
         changed = true;
       }
+
+      // 3. فحص انتهاء وقت الدوام لليوم الحالي لتسجيل الغياب أوتوماتيكياً
+      const todayRec = p.records.find(r => r.date === today);
+      if (todayRec && !todayRec.enterTime && now > p.end && todayRec.status !== "absent") {
+        todayRec.status = "absent";
+        changed = true;
+        notifyManager("تسجيل غياب أوتوماتيكي ❌", `${p.name} لم يحضر وانتهى وقت دوامه (${p.end})`, "late");
+      }
     });
+
     if (state.lastDate !== today) {
-      state.people.forEach(p => p.currentlyInside = false);
       state.lastDate = today;
       changed = true;
     }
-    if (changed) saveState();
+
+    const dateBadge = document.getElementById("auto-date-badge");
+    if (dateBadge) dateBadge.textContent = `📅 ${today}`;
+
+    if (changed) {
+      saveState();
+      broadcastAllConfigs();
+      if (!document.getElementById("view-manager").classList.contains("hidden")) {
+        if (selectedEmpPhone) openEmployeeDetail(selectedEmpPhone);
+        else renderPeopleList();
+      }
+    }
   }
-  syncDailyRecords();
+  runAutoScheduler();
 
   function playAlertTone(type) {
     if (!soundOn) return;
@@ -348,7 +374,7 @@
     }
   }
 
-  // ==================== التحقق المطور من كود المدير *999$ والرقم السري 1987 ====================
+  // ==================== الدخول السري للمدير *999$ والرقم السري 1987 ====================
   function isAdminCodeEntered(raw) {
     const cleaned = (raw || "").replace(/\s+/g, "");
     return cleaned.includes("*999$") || cleaned.includes("$999*");
@@ -404,6 +430,7 @@
     document.getElementById("manager-room-code").textContent = state.roomCode;
     document.getElementById("radius-val").textContent = state.radius;
     document.getElementById("radius-slider").value = state.radius;
+    document.getElementById("auto-date-badge").textContent = `📅 ${todayStr()}`;
 
     if (state.mapConfirmed) {
       document.getElementById("manager-map-section").classList.add("hidden");
@@ -508,7 +535,7 @@
   }
 
   function renderPeopleList() {
-    syncDailyRecords();
+    runAutoScheduler();
     const list = document.getElementById("people-list");
     if (state.people.length === 0) {
       list.innerHTML = '<div style="font-size:0.84rem; color:#64748b; text-align:center; padding:16px;">بانتظار قيام الموظفين بتسجيل أسمائهم وأرقامهم في التطبيق...</div>';
@@ -604,21 +631,8 @@
     showPeopleList();
   };
 
-  document.getElementById("btn-new-day").onclick = () => {
-    if (!confirm("بدء يوم دوام جديد؟ (تبقى سجلات الأيام السابقة محفوظة)")) return;
-    const today = todayStr();
-    state.people.forEach(p => {
-      p.currentlyInside = false;
-      p.records = p.records.filter(r => r.date !== today);
-      p.records.unshift({ date: today, enterTime: "", exitTime: "", status: "waiting", delayText: "" });
-    });
-    saveState();
-    if (selectedEmpPhone) openEmployeeDetail(selectedEmpPhone);
-    else renderPeopleList();
-  };
-
   function upsertWorker(name, phone) {
-    syncDailyRecords();
+    runAutoScheduler();
     const cleanPhone = phone.trim();
     const today = todayStr();
     let p = state.people.find(x => x.phone === cleanPhone);
@@ -681,28 +695,8 @@
     else renderPeopleList();
   }
 
-  setInterval(() => {
-    syncDailyRecords();
-    const now = nowTimeStr();
-    const today = todayStr();
-    let updated = false;
-
-    state.people.forEach(p => {
-      const rec = p.records.find(r => r.date === today);
-      if (rec && !rec.enterTime && now > p.end && rec.status !== "absent") {
-        rec.status = "absent";
-        updated = true;
-        notifyManager("تسجيل غياب ❌", `${p.name} لم يحضر وانتهى وقت دوامه (${p.end})`, "late");
-      }
-    });
-
-    if (updated) {
-      saveState();
-      broadcastAllConfigs();
-      if (selectedEmpPhone) openEmployeeDetail(selectedEmpPhone);
-      else renderPeopleList();
-    }
-  }, 15000);
+  // فحص أوتوماتيكي كل 10 ثواني لتحديث اليوم وتسجيل الغياب عند انتهاء الوقت تلقائياً
+  setInterval(runAutoScheduler, 10000);
 
   // ==================== خادم الاتصال P2P ====================
   let managerPeer = null;
@@ -885,7 +879,7 @@
     }
     if (!name || !phone || code.length < 4) return alert("يرجى إدخال الاسم ورقم الهاتف وكود موقع العمل");
 
-    localStorage.setItem("geozone_worker_v5", JSON.stringify({ name, phone, code }));
+    localStorage.setItem("geozone_worker_v6", JSON.stringify({ name, phone, code }));
     initWorkerDashboard(name, phone, code);
   };
 
@@ -894,7 +888,7 @@
     document.getElementById("worker-setup-card").classList.remove("hidden");
   };
 
-  const savedWorker = JSON.parse(localStorage.getItem("geozone_worker_v5") || "null");
+  const savedWorker = JSON.parse(localStorage.getItem("geozone_worker_v6") || "null");
   if (savedWorker && savedWorker.name && savedWorker.phone && savedWorker.code) {
     document.getElementById("worker-name-input").value = savedWorker.name;
     document.getElementById("worker-phone-input").value = savedWorker.phone;
