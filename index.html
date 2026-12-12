@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0284c7" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/854/854878.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>نظام الزون الذكي - الحضور والتنبيهات</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -196,7 +199,6 @@
     document.getElementById("btn-sound").textContent = soundOn ? "🔔 الصوت: مفعل" : "🔕 الصوت: صامت";
   };
 
-  // التبديل بين المدير والموظف
   document.getElementById("tab-manager").onclick = () => {
     document.getElementById("tab-manager").classList.add("active");
     document.getElementById("tab-worker").classList.remove("active");
@@ -211,7 +213,6 @@
     document.getElementById("view-manager").classList.add("hidden");
   };
 
-  // الخريطة التفاعلية
   document.getElementById("manager-room-code").textContent = state.roomCode;
   const map = L.map("map").setView([state.lat, state.lng], 16);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -324,7 +325,7 @@
       return;
     }
 
-    if (person.status === "entered") return; // مسجل مسبقاً
+    if (person.status === "entered") return;
 
     person.status = "entered";
     person.enterTime = tNow;
@@ -364,7 +365,6 @@
     renderLogs();
   };
 
-  // فحص تلقائي كل 15 ثانية للتأخير والغياب
   setInterval(() => {
     const now = nowTimeStr();
     let updated = false;
@@ -390,7 +390,6 @@
     }
   }, 15000);
 
-  // الربط المباشر بين هاتف الموظف وهاتف المدير عبر PeerJS
   let managerPeer = null;
   let workerConns = [];
 
@@ -417,7 +416,6 @@
     });
   }
 
-  // معادلة حساب المسافة بالأمتار بين نقطتين GPS
   function getDistanceMeters(lat1, lon1, lat2, lon2) {
     const R = 6371000;
     const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -428,7 +426,6 @@
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
-  // تشغيل مراقبة الموظف التلقائية عند دخول الزون
   let workerPeer = null;
   let mgrConn = null;
   let targetZone = { lat: state.lat, lng: state.lng, radius: state.radius };
