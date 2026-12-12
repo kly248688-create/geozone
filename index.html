@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0284c7" />
+  <title>نظام الزون الذكي - الحضور والتنبيهات</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #f1f5f9; color: #0f172a; padding-bottom: 40px; }
+    header { background: linear-gradient(135deg, #0284c7, #1d4ed8); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(2,132,199,0.2); position: sticky; top: 0; z-index: 1000; }
+    header h1 { font-size: 1.1rem; font-weight: 900; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; max-width: 600px; margin: 0 auto; }
+    .tab-btn { padding: 12px; border-radius: 14px; border: 2px solid #cbd5e1; background: #fff; font-weight: 800; font-size: 0.9rem; cursor: pointer; color: #475569; }
+    .tab-btn.active { border-color: #0284c7; background: #e0f2fe; color: #0369a1; }
+    .container { max-width: 600px; margin: 0 auto; padding: 0 12px; }
+    .card { background: #fff; border-radius: 18px; padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 15px rgba(15,23,42,0.06); border: 1px solid #e2e8f0; }
+    .card h2 { font-size: 1rem; color: #0369a1; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    #map { height: 260px; width: 100%; border-radius: 14px; border: 2px solid #bae6fd; z-index: 1; }
+    .slider-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-weight: 800; font-size: 0.85rem; }
+    .slider-row input { flex: 1; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    input[type="text"], input[type="tel"], input[type="time"] { width: 100%; padding: 10px; border-radius: 11px; border: 1.5px solid #cbd5e1; font-size: 0.88rem; font-weight: 700; background: #f8fafc; }
+    .btn { width: 100%; padding: 11px; border-radius: 12px; border: none; font-weight: 800; font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; }
+    .btn-success { background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
+    .btn-warning { background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; padding: 6px 10px; font-size: 0.78rem; width: auto; }
+    .person-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-radius: 12px; background: #f8fafc; border: 1.5px solid #e2e8f0; margin-bottom: 8px; gap: 8px; }
+    .person-info b { font-size: 0.92rem; display: block; }
+    .person-info span { font-size: 0.78rem; color: #475569; font-weight: 600; }
+    .badge { padding: 4px 8px; border-radius: 8px; font-size: 0.74rem; font-weight: 800; white-space: nowrap; }
+    .badge-wait { background: #e0f2fe; color: #0369a1; }
+    .badge-ok { background: #dcfce7; color: #15803d; }
+    .badge-late { background: #fef3c7; color: #b45309; }
+    .badge-absent { background: #fee2e2; color: #b91c1c; }
+    .log-box { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .log-item { padding: 8px 10px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; border-right: 4px solid #0284c7; background: #f0f9ff; }
+    .log-item.alert { border-right-color: #dc2626; background: #fef2f2; color: #991b1b; }
+    .log-item.success { border-right-color: #16a34a; background: #f0fdf4; color: #166534; }
+    .code-box { background: #eff6ff; border: 2px dashed #3b82f6; border-radius: 14px; padding: 10px; text-align: center; margin-bottom: 10px; }
+    .code-box b { font-size: 1.5rem; letter-spacing: 4px; color: #1d4ed8; }
+    .hidden { display: none !important; }
+    .status-pulse { padding: 14px; border-radius: 14px; background: #dcfce7; border: 2px solid #22c55e; color: #14532d; font-weight: 800; text-align: center; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📡 نظام الزون الذكي (GeoZone)</h1>
+  <button id="btn-sound" style="background:rgba(255,255,255,0.2); border:none; color:#fff; padding:6px 10px; border-radius:10px; font-weight:800; cursor:pointer;">🔔 الصوت: مفعل</button>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" id="tab-manager">🛡️ لوحة المدير</button>
+  <button class="tab-btn" id="tab-worker">📱 جهاز الموظف</button>
+</div>
+
+<!-- واجهة المدير -->
+<div id="view-manager" class="container">
+  <div class="card">
+    <h2>🔗 كود الربط مع هواتف الموظفين</h2>
+    <div class="code-box">
+      <div style="font-size:0.78rem; color:#475569; margin-bottom:2px;">اعطِ هذا الكود للموظفين ليرتبط هاتفهم بك تلقائياً:</div>
+      <b id="manager-room-code">----</b>
+      <div id="connected-workers-count" style="font-size:0.76rem; color:#059669; font-weight:800; margin-top:4px;">🟢 بانتظار اتصال الهواتف...</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📍 1. تحديد موقع العمل (الزون) ومداه</h2>
+    <p style="font-size:0.78rem; color:#475569; margin-bottom:8px;">اضغط على أي مكان بالخريطة لنقل مركز الزون، أو اضغط زر موقعي الحالي:</p>
+    <div id="map"></div>
+    <div class="slider-row">
+      <span>مدى الزون: <b id="radius-val" style="color:#0284c7;">100</b> متر</span>
+      <input type="range" id="radius-slider" min="30" max="1000" step="10" value="100" />
+    </div>
+    <button class="btn btn-warning" id="btn-my-location" style="margin-top:8px;">🎯 اجعل موقعي الحالي هو مركز الزون</button>
+  </div>
+
+  <div class="card">
+    <h2>👤 2. إضافة شخص ورقم هاتف وموعد الدخول</h2>
+    <div class="form-grid">
+      <input type="text" id="inp-name" placeholder="اسم الشخص (مثلاً: علي)" />
+      <input type="tel" id="inp-phone" placeholder="رقم الهاتف (0770...)" />
+    </div>
+    <div class="form-grid">
+      <div>
+        <label style="font-size:0.74rem; font-weight:800; color:#475569;">وقت البداية (من الساعة):</label>
+        <input type="time" id="inp-start" value="08:00" />
+      </div>
+      <div>
+        <label style="font-size:0.74rem; font-weight:800; color:#475569;">وقت النهاية (إلى الساعة):</label>
+        <input type="time" id="inp-end" value="14:00" />
+      </div>
+    </div>
+    <button class="btn btn-primary" id="btn-add-person">➕ حفظ وإضافة للقائمة</button>
+  </div>
+
+  <div class="card">
+    <h2>📋 3. قائمة الأشخاص وحالة التواجد في الزون</h2>
+    <div id="people-list"></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <h2 style="margin:0;">🔔 4. سجل الإشعارات الفورية</h2>
+      <button class="btn btn-danger" id="btn-clear-logs">مسح السجل</button>
+    </div>
+    <div class="log-box" id="logs-list"></div>
+  </div>
+</div>
+
+<!-- واجهة الموظف -->
+<div id="view-worker" class="container hidden">
+  <div class="card">
+    <h2>📱 ربط هاتف الموظف بالزون التلقائي</h2>
+    <p style="font-size:0.82rem; color:#475569; margin-bottom:10px; line-height:1.5;">
+      أدخل كود المدير ورقم هاتفك المسجل مرة واحدة، وبمجرد دخولك داخل حدود الزون سيصل إشعار الوصول للمدير تلقائياً بدون الحاجة للضغط على أي زر.
+    </p>
+    <div style="margin-bottom:8px;">
+      <label style="font-size:0.78rem; font-weight:800;">كود المدير:</label>
+      <input type="tel" id="worker-room-input" maxlength="4" placeholder="أدخل الكود المكون من 4 أرقام" />
+    </div>
+    <div style="margin-bottom:12px;">
+      <label style="font-size:0.78rem; font-weight:800;">رقم هاتفك:</label>
+      <input type="tel" id="worker-phone-input" placeholder="0770xxxxxxx" />
+    </div>
+    <button class="btn btn-success" id="btn-start-worker">🚀 تفعيل المراقبة التلقائية للزون</button>
+
+    <div id="worker-active-box" class="status-pulse hidden">
+      <div id="worker-status-msg">✅ جاري مراقبة دخولك للزون تلقائياً...</div>
+      <div id="worker-dist-msg" style="font-size:0.8rem; margin-top:6px; color:#0369a1;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = "geozone_system_v1";
+  let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+    roomCode: String(Math.floor(1000 + Math.random() * 9000)),
+    lat: 36.3489,
+    lng: 43.1577,
+    radius: 100,
+    people: [],
+    logs: []
+  };
+
+  let soundOn = true;
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function playAlertTone(type) {
+    if (!soundOn) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      const now = ctx.currentTime;
+      if (type === "enter") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.setValueAtTime(780, now + 0.12);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+        osc.start(now); osc.stop(now + 0.35);
+      } else {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.setValueAtTime(160, now + 0.18);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+        osc.start(now); osc.stop(now + 0.45);
+      }
+    } catch (e) {}
+  }
+
+  function sendBrowserNotification(title, body, type) {
+    playAlertTone(type);
+    if ("Notification" in window && Notification.permission === "granted") {
+      new Notification(title, { body });
+    }
+  }
+
+  if ("Notification" in window && Notification.permission === "default") {
+    Notification.requestPermission();
+  }
+
+  document.getElementById("btn-sound").onclick = () => {
+    soundOn = !soundOn;
+    document.getElementById("btn-sound").textContent = soundOn ? "🔔 الصوت: مفعل" : "🔕 الصوت: صامت";
+  };
+
+  // التبديل بين المدير والموظف
+  document.getElementById("tab-manager").onclick = () => {
+    document.getElementById("tab-manager").classList.add("active");
+    document.getElementById("tab-worker").classList.remove("active");
+    document.getElementById("view-manager").classList.remove("hidden");
+    document.getElementById("view-worker").classList.add("hidden");
+    setTimeout(() => map.invalidateSize(), 150);
+  };
+  document.getElementById("tab-worker").onclick = () => {
+    document.getElementById("tab-worker").classList.add("active");
+    document.getElementById("tab-manager").classList.remove("active");
+    document.getElementById("view-worker").classList.remove("hidden");
+    document.getElementById("view-manager").classList.add("hidden");
+  };
+
+  // الخريطة التفاعلية
+  document.getElementById("manager-room-code").textContent = state.roomCode;
+  const map = L.map("map").setView([state.lat, state.lng], 16);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "© OpenStreetMap"
+  }).addTo(map);
+
+  let zoneMarker = L.marker([state.lat, state.lng]).addTo(map);
+  let zoneCircle = L.circle([state.lat, state.lng], {
+    color: "#0284c7",
+    fillColor: "#38bdf8",
+    fillOpacity: 0.25,
+    radius: state.radius
+  }).addTo(map);
+
+  function updateZoneOnMap(lat, lng, radius) {
+    state.lat = lat; state.lng = lng; state.radius = radius;
+    zoneMarker.setLatLng([lat, lng]);
+    zoneCircle.setLatLng([lat, lng]);
+    zoneCircle.setRadius(radius);
+    document.getElementById("radius-val").textContent = radius;
+    document.getElementById("radius-slider").value = radius;
+    saveState();
+    broadcastZoneConfig();
+  }
+
+  map.on("click", (e) => {
+    updateZoneOnMap(e.latlng.lat, e.latlng.lng, state.radius);
+  });
+
+  document.getElementById("radius-slider").oninput = (e) => {
+    updateZoneOnMap(state.lat, state.lng, Number(e.target.value));
+  };
+
+  document.getElementById("btn-my-location").onclick = () => {
+    if (!navigator.geolocation) return alert("المتصفح لا يدعم تحديد الموقع");
+    navigator.geolocation.getCurrentPosition((pos) => {
+      updateZoneOnMap(pos.coords.latitude, pos.coords.longitude, state.radius);
+      map.setView([pos.coords.latitude, pos.coords.longitude], 17);
+    }, () => alert("يرجى تفعيل GPS ومنح صلاحية الموقع"));
+  };
+
+  function nowTimeStr() {
+    const d = new Date();
+    return d.getHours().toString().padStart(2, "0") + ":" + d.getMinutes().toString().padStart(2, "0");
+  }
+
+  function addLog(text, kind) {
+    state.logs.unshift({ time: nowTimeStr(), text, kind });
+    if (state.logs.length > 50) state.logs.pop();
+    saveState();
+    renderLogs();
+  }
+
+  function renderLogs() {
+    const box = document.getElementById("logs-list");
+    if (state.logs.length === 0) {
+      box.innerHTML = '<div style="font-size:0.8rem; color:#64748b;">لا توجد إشعارات بعد.</div>';
+      return;
+    }
+    box.innerHTML = state.logs.map(l =>
+      `<div class="log-item ${l.kind}">[${l.time}] ${l.text}</div>`
+    ).join("");
+  }
+
+  function renderPeople() {
+    const list = document.getElementById("people-list");
+    if (state.people.length === 0) {
+      list.innerHTML = '<div style="font-size:0.82rem; color:#64748b;">لم تتم إضافة أي رقم هاتف بعد.</div>';
+      return;
+    }
+    list.innerHTML = state.people.map((p, idx) => {
+      let badge = `<span class="badge badge-wait">⏳ بانتظار الموعد</span>`;
+      if (p.status === "entered") badge = `<span class="badge badge-ok">✅ دخل الساعة ${p.enterTime}</span>`;
+      else if (p.status === "late") badge = `<span class="badge badge-late">⚠️ متأخر عن الموعد</span>`;
+      else if (p.status === "absent") badge = `<span class="badge badge-absent">❌ غائب / لم يدخل</span>`;
+
+      return `
+        <div class="person-item">
+          <div class="person-info">
+            <b>${p.name} (${p.phone})</b>
+            <span>الوقت المحدد: من ${p.start} إلى ${p.end}</span>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+            ${badge}
+            <div style="display:flex; gap:4px;">
+              ${p.status !== "entered" ? `<button class="btn btn-warning" style="padding:4px 8px; font-size:0.72rem; width:auto;" onclick="simulateEnter(${idx})">تجربة دخول</button>` : ""}
+              <button class="btn btn-danger" onclick="removePerson(${idx})">حذف</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  window.removePerson = (idx) => {
+    state.people.splice(idx, 1);
+    saveState();
+    renderPeople();
+  };
+
+  function handlePersonZoneEntry(phone) {
+    const cleanPhone = phone.trim();
+    const person = state.people.find(p => p.phone.trim() === cleanPhone);
+    const tNow = nowTimeStr();
+
+    if (!person) {
+      const msg = `⚠️ دخل رقم غير مسجل بالجدول (${cleanPhone}) إلى الزون الساعة ${tNow}`;
+      addLog(msg, "alert");
+      sendBrowserNotification("دخول رقم للزون", msg, "enter");
+      return;
+    }
+
+    if (person.status === "entered") return; // مسجل مسبقاً
+
+    person.status = "entered";
+    person.enterTime = tNow;
+    saveState();
+    renderPeople();
+
+    const isAfterStart = tNow > person.start;
+    const msg = isAfterStart
+      ? `✅ وصل ${person.name} (${person.phone}) ودخل الزون متأخراً الساعة ${tNow} (موعده ${person.start})`
+      : `✅ وصل ${person.name} (${person.phone}) ودخل الزون في الوقت المحدد الساعة ${tNow}`;
+
+    addLog(msg, "success");
+    sendBrowserNotification("دخول تلقائي للزون ✅", msg, "enter");
+  }
+
+  window.simulateEnter = (idx) => {
+    handlePersonZoneEntry(state.people[idx].phone);
+  };
+
+  document.getElementById("btn-add-person").onclick = () => {
+    const name = document.getElementById("inp-name").value.trim();
+    const phone = document.getElementById("inp-phone").value.trim();
+    const start = document.getElementById("inp-start").value;
+    const end = document.getElementById("inp-end").value;
+    if (!name || !phone || !start || !end) return alert("يرجى ملء جميع الحقول");
+
+    state.people.push({ name, phone, start, end, status: "waiting", enterTime: "", notified: false });
+    document.getElementById("inp-name").value = "";
+    document.getElementById("inp-phone").value = "";
+    saveState();
+    renderPeople();
+  };
+
+  document.getElementById("btn-clear-logs").onclick = () => {
+    state.logs = [];
+    saveState();
+    renderLogs();
+  };
+
+  // فحص تلقائي كل 15 ثانية للتأخير والغياب
+  setInterval(() => {
+    const now = nowTimeStr();
+    let updated = false;
+    state.people.forEach(p => {
+      if (p.status === "entered") return;
+      if (now > p.end && p.status !== "absent") {
+        p.status = "absent";
+        updated = true;
+        const msg = `❌ تنبيه غياب: ${p.name} (${p.phone}) لم يدخل الزون وانتهى وقت دوامه (${p.start} - ${p.end})`;
+        addLog(msg, "alert");
+        sendBrowserNotification("تنبيه غياب عن الزون ❌", msg, "late");
+      } else if (now > p.start && now <= p.end && p.status === "waiting") {
+        p.status = "late";
+        updated = true;
+        const msg = `⚠️ تنبيه تأخير: ${p.name} (${p.phone}) تأخر عن موعد الدخول (${p.start}) ولم يدخل الزون بعد!`;
+        addLog(msg, "alert");
+        sendBrowserNotification("تنبيه تأخير عن الزون ⚠️", msg, "late");
+      }
+    });
+    if (updated) {
+      saveState();
+      renderPeople();
+    }
+  }, 15000);
+
+  // الربط المباشر بين هاتف الموظف وهاتف المدير عبر PeerJS
+  let managerPeer = null;
+  let workerConns = [];
+
+  function initManagerServer() {
+    managerPeer = new Peer("geozone-mgr-" + state.roomCode);
+    managerPeer.on("connection", (conn) => {
+      workerConns.push(conn);
+      document.getElementById("connected-workers-count").textContent =
+        `🟢 عدد الهواتف المرتبطة الآن: ${workerConns.length}`;
+      conn.on("open", () => {
+        conn.send({ type: "zone_config", lat: state.lat, lng: state.lng, radius: state.radius });
+      });
+      conn.on("data", (data) => {
+        if (data.type === "auto_enter" && data.phone) {
+          handlePersonZoneEntry(data.phone);
+        }
+      });
+    });
+  }
+
+  function broadcastZoneConfig() {
+    workerConns.forEach(c => {
+      if (c.open) c.send({ type: "zone_config", lat: state.lat, lng: state.lng, radius: state.radius });
+    });
+  }
+
+  // معادلة حساب المسافة بالأمتار بين نقطتين GPS
+  function getDistanceMeters(lat1, lon1, lat2, lon2) {
+    const R = 6371000;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  // تشغيل مراقبة الموظف التلقائية عند دخول الزون
+  let workerPeer = null;
+  let mgrConn = null;
+  let targetZone = { lat: state.lat, lng: state.lng, radius: state.radius };
+  let alreadySentEntry = false;
+
+  document.getElementById("btn-start-worker").onclick = () => {
+    const code = document.getElementById("worker-room-input").value.trim();
+    const phone = document.getElementById("worker-phone-input").value.trim();
+    if (code.length < 4 || !phone) return alert("يرجى إدخال كود المدير ورقم هاتفك");
+
+    document.getElementById("worker-active-box").classList.remove("hidden");
+    document.getElementById("worker-status-msg").textContent = "🔄 جاري الاتصال بهاتف المدير...";
+
+    if (workerPeer) workerPeer.destroy();
+    workerPeer = new Peer();
+    workerPeer.on("open", () => {
+      mgrConn = workerPeer.connect("geozone-mgr-" + code);
+      mgrConn.on("open", () => {
+        document.getElementById("worker-status-msg").textContent =
+          "✅ متصل بالمدير! بمجرد دخولك حدود الزون سيصل الإشعار تلقائياً.";
+      });
+      mgrConn.on("data", (msg) => {
+        if (msg.type === "zone_config") {
+          targetZone = { lat: msg.lat, lng: msg.lng, radius: msg.radius };
+        }
+      });
+    });
+
+    if (!navigator.geolocation) return alert("الجهاز لا يدعم GPS");
+    navigator.geolocation.watchPosition((pos) => {
+      const dist = Math.round(getDistanceMeters(
+        pos.coords.latitude, pos.coords.longitude,
+        targetZone.lat, targetZone.lng
+      ));
+      document.getElementById("worker-dist-msg").textContent =
+        `المسافة الحالية عن الزون: ${dist} متر (الحد المسموح: ${targetZone.radius} متر)`;
+
+      if (dist <= targetZone.radius && !alreadySentEntry) {
+        alreadySentEntry = true;
+        document.getElementById("worker-status-msg").textContent =
+          "🎉 تم دخول الزون بنجاح! أُرسل الإشعار للمدير تلقائياً.";
+        if (mgrConn && mgrConn.open) {
+          mgrConn.send({ type: "auto_enter", phone });
+        }
+      } else if (dist > targetZone.radius + 20) {
+        alreadySentEntry = false;
+      }
+    }, (err) => {
+      document.getElementById("worker-status-msg").textContent = "⚠️ يرجى تفعيل الموقع (GPS) في الهاتف.";
+    }, { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 });
+  };
+
+  renderPeople();
+  renderLogs();
+  initManagerServer();
+</script>
+</body>
+</html>
