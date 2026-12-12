@@ -7,7 +7,8 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/854/854878.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>نظام الزون الذكي - الحضور والتنبيهات</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>نظام الزون الذكي - GeoZone</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -431,10 +432,19 @@
   let targetZone = { lat: state.lat, lng: state.lng, radius: state.radius };
   let alreadySentEntry = false;
 
+  // استرجاع بيانات الموظف المحفوظة تلقائياً
+  const savedWorker = JSON.parse(localStorage.getItem("geozone_worker_info") || "null");
+  if (savedWorker) {
+    document.getElementById("worker-room-input").value = savedWorker.code || "";
+    document.getElementById("worker-phone-input").value = savedWorker.phone || "";
+  }
+
   document.getElementById("btn-start-worker").onclick = () => {
     const code = document.getElementById("worker-room-input").value.trim();
     const phone = document.getElementById("worker-phone-input").value.trim();
     if (code.length < 4 || !phone) return alert("يرجى إدخال كود المدير ورقم هاتفك");
+
+    localStorage.setItem("geozone_worker_info", JSON.stringify({ code, phone }));
 
     document.getElementById("worker-active-box").classList.remove("hidden");
     document.getElementById("worker-status-msg").textContent = "🔄 جاري الاتصال بهاتف المدير...";
