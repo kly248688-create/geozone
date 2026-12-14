@@ -55,7 +55,7 @@
     .emp-row-info b { font-size: 0.96rem; display: block; color: #0f172a; }
     .emp-row-info span { font-size: 0.76rem; color: #64748b; font-weight: 700; }
 
-    .days-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.76rem; }
+    .days-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.75rem; }
     .days-table th { background: #f1f5f9; color: #475569; padding: 8px 5px; text-align: right; border-bottom: 2px solid #cbd5e1; }
     .days-table td { padding: 8px 5px; border-bottom: 1px solid #e2e8f0; font-weight: 700; vertical-align: middle; }
     .summary-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 2px dashed #cbd5e1; }
@@ -73,7 +73,7 @@
     .badge-absent { background: #fee2e2; color: #b91c1c; }
 
     .code-box { background: #eff6ff; border: 2px dashed #2563eb; border-radius: 14px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .code-box b { font-size: 1.4rem; letter-spacing: 4px; color: #1d4ed8; }
+    .code-box b { font-size: 1.4rem; letter-spacing: 3px; color: #1d4ed8; }
 
     .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.8); display: flex; align-items: center; justify-content: center; z-index: 3000; padding: 16px; }
     .modal-box { background: #fff; border-radius: 20px; padding: 20px; width: 100%; max-width: 370px; text-align: right; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
@@ -99,6 +99,19 @@
     <div style="display:flex; gap:8px;">
       <button class="btn btn-primary" id="btn-confirm-pin">دخول</button>
       <button class="btn btn-danger" style="width:100%;" id="btn-cancel-pin">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة تغيير كود الربط الثابت (للمدير فقط) -->
+<div id="change-code-modal" class="modal-overlay hidden">
+  <div class="modal-box" style="text-align:center;">
+    <h3 style="margin-bottom:6px; color:#0f172a;">🔑 تغيير كود ربط الموظفين</h3>
+    <p style="font-size:0.8rem; color:#64748b; margin-bottom:12px;">اكتب الكود الجديد (4 أرقام) — سيبقى ثابتاً ولن يتغير إلا إذا غيرته مرة أخرى:</p>
+    <input type="tel" id="new-room-code-input" maxlength="4" placeholder="مثلاً: 1001" style="text-align:center; font-size:1.4rem; letter-spacing:6px;" />
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-success" id="btn-save-new-code">💾 حفظ الكود</button>
+      <button class="btn btn-danger" style="width:100%;" id="btn-cancel-new-code">إلغاء</button>
     </div>
   </div>
 </div>
@@ -143,9 +156,9 @@
 <!-- ==================== واجهة الموظف ==================== -->
 <div id="view-worker" class="container">
   <div id="worker-setup-card" class="card">
-    <h2>👤 تسجيل بيانات الموظف</h2>
+    <h2>👤 تسجيل دخول الموظف (مرة واحدة فقط)</h2>
     <p style="font-size:0.82rem; color:#475569; margin-bottom:12px; line-height:1.5;">
-      أدخل بياناتك لربط هاتفك بموقع العمل وعرض الخريطة والمسافة وتوقيتات الدوام:
+      أدخل بياناتك لربط هاتفك بموقع العمل — بعد الدخول سيستمر النظام بمتابعة حضورك وانصرافك يومياً بشكل أوتوماتيكي:
     </p>
     <label>الاسم الكامل:</label>
     <input type="text" id="worker-name-input" placeholder="اكتب اسمك الكامل" />
@@ -156,7 +169,7 @@
     <label>كود موقع العمل (من الإدارة):</label>
     <input type="tel" id="worker-room-input" maxlength="4" placeholder="أدخل الكود المكون من 4 أرقام" />
 
-    <button class="btn btn-success" id="btn-start-worker">🚀 دخول وبدء المتابعة</button>
+    <button class="btn btn-success" id="btn-start-worker">🚀 دخول وبدء المتابعة الدائمة</button>
   </div>
 
   <div id="worker-dashboard-card" class="hidden">
@@ -164,9 +177,9 @@
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <div>
           <b id="w-display-name" style="font-size:1rem; color:#0f172a;">مرحباً</b>
-          <div id="w-conn-status" style="font-size:0.74rem; color:#059669; font-weight:800;">🔄 جاري الاتصال بالإدارة...</div>
+          <div id="w-conn-status" style="font-size:0.74rem; color:#d97706; font-weight:800;">🔄 جاري الاتصال بالإدارة...</div>
         </div>
-        <button class="btn btn-outline" id="btn-worker-edit" style="padding:5px 10px; font-size:0.74rem;">تعديل البيانات</button>
+        <span style="background:#dcfce7; color:#15803d; padding:4px 9px; border-radius:9px; font-size:0.72rem; font-weight:800;">🔒 متابعة نشطة</span>
       </div>
 
       <div id="w-zone-banner" class="banner-status banner-out">
@@ -184,11 +197,11 @@
         </div>
         <div class="stat-tile">
           <span>🕗 موعد الحضور المحدد</span>
-          <b id="w-start-val" style="color:#0f172a;">08:00</b>
+          <b id="w-start-val" style="color:#0f172a;">08:00 ص</b>
         </div>
         <div class="stat-tile">
           <span>🚫 موعد الانصراف / الغياب</span>
-          <b id="w-end-val" style="color:#b91c1c;">14:00</b>
+          <b id="w-end-val" style="color:#b91c1c;">02:00 م</b>
         </div>
       </div>
 
@@ -208,10 +221,13 @@
   <div class="card" style="padding:12px;">
     <div class="code-box">
       <div>
-        <div style="font-size:0.74rem; color:#475569; font-weight:700;">كود ربط الموظفين:</div>
-        <div id="connected-workers-count" style="font-size:0.74rem; color:#059669; font-weight:800;">🟢 الهواتف المتصلة: 0</div>
+        <div style="font-size:0.74rem; color:#475569; font-weight:700;">كود الربط الثابت للموظفين:</div>
+        <div id="connected-workers-count" style="font-size:0.74rem; color:#059669; font-weight:800;">🟢 الهواتف المتصلة الآن: 0</div>
       </div>
-      <b id="manager-room-code">----</b>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <b id="manager-room-code">1001</b>
+        <button class="btn btn-outline btn-mini" id="btn-open-change-code" title="تغيير الكود">✏️ تغيير</button>
+      </div>
     </div>
     <button class="btn btn-outline" id="btn-toggle-map" style="width:100%;">🗺️ تعديل موقع الزون</button>
   </div>
@@ -236,7 +252,7 @@
 
   <div id="manager-list-section" class="card">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h2 style="margin:0;">👥 قائمة الموظفين (المتابعة التلقائية)</h2>
+      <h2 style="margin:0;">👥 قائمة الموظفين (متابعة مستمرة)</h2>
       <span id="auto-date-badge" style="font-size:0.74rem; background:#e0f2fe; color:#0369a1; padding:4px 8px; border-radius:8px; font-weight:800;"></span>
     </div>
     <div id="people-list"></div>
@@ -291,18 +307,23 @@
     </div>
 
     <div style="margin-top:14px; text-align:left;">
-      <button class="btn btn-danger" id="btn-delete-emp">🗑️ حذف الموظف من النظام</button>
+      <button class="btn btn-danger" id="btn-delete-emp">🗑️ حذف الموظف نهائياً وإيقاف متابعته</button>
     </div>
   </div>
 </div>
 
 <script>
   const SECRET_PIN = "1987";
-  const STORAGE_KEY = "geozone_pro_v7";
+  const STORAGE_KEY = "geozone_fixed_db";
+  const WORKER_KEY = "geozone_worker_permanent";
   const ADMIN_SESSION_KEY = "geozone_admin_unlocked";
 
-  let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
-    roomCode: String(Math.floor(1000 + Math.random() * 9000)),
+  let savedDb = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null")
+             || JSON.parse(localStorage.getItem("geozone_pro_v8") || "null")
+             || JSON.parse(localStorage.getItem("geozone_pro_v7") || "null");
+
+  let state = savedDb || {
+    roomCode: "1001",
     lat: 36.3489,
     lng: 43.1577,
     radius: 100,
@@ -310,6 +331,9 @@
     lastDate: new Date().toLocaleDateString("en-CA"),
     people: []
   };
+
+  if (!state.roomCode || state.roomCode.length !== 4) state.roomCode = "1001";
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 
   let soundOn = true;
   let selectedEmpPhone = null;
@@ -323,9 +347,17 @@
     return new Date().toLocaleDateString("en-CA");
   }
 
-  function nowTimeStr() {
+  function nowTime24() {
     const d = new Date();
     return d.getHours().toString().padStart(2, "0") + ":" + d.getMinutes().toString().padStart(2, "0");
+  }
+
+  function format12h(time24) {
+    if (!time24 || !time24.includes(":")) return "---";
+    let [h, m] = time24.split(":").map(Number);
+    const suffix = h >= 12 ? "م" : "ص";
+    h = h % 12 || 12;
+    return `${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")} ${suffix}`;
   }
 
   function calcDelayText(scheduledStart, actualEnter) {
@@ -343,7 +375,7 @@
 
   function runAutoScheduler() {
     const today = todayStr();
-    const now = nowTimeStr();
+    const now = nowTime24();
     let changed = false;
 
     state.people.forEach(p => {
@@ -365,7 +397,7 @@
       if (todayRec && !todayRec.enterTime && now > p.end && todayRec.status === "waiting") {
         todayRec.status = "absent";
         changed = true;
-        notifyManager("تسجيل غياب أوتوماتيكي ❌", `${p.name} لم يحضر وانتهى وقت دوامه (${p.end})`, "late");
+        notifyManager("تسجيل غياب أوتوماتيكي ❌", `${p.name} لم يحضر وانتهى وقت دوامه (${format12h(p.end)})`, "late");
       }
     });
 
@@ -430,9 +462,6 @@
   phoneInputEl.addEventListener("input", () => {
     if (isAdminCodeEntered(phoneInputEl.value)) triggerPinModal();
   });
-  phoneInputEl.addEventListener("keyup", () => {
-    if (isAdminCodeEntered(phoneInputEl.value)) triggerPinModal();
-  });
 
   const pinInputEl = document.getElementById("admin-pin-input");
   pinInputEl.addEventListener("input", () => {
@@ -455,13 +484,32 @@
     }
   };
 
+  // ==================== تغيير كود الربط الثابت يدوياً بيد المدير فقط ====================
+  document.getElementById("btn-open-change-code").onclick = () => {
+    document.getElementById("new-room-code-input").value = state.roomCode;
+    document.getElementById("change-code-modal").classList.remove("hidden");
+  };
+
+  document.getElementById("btn-cancel-new-code").onclick = () => {
+    document.getElementById("change-code-modal").classList.add("hidden");
+  };
+
+  document.getElementById("btn-save-new-code").onclick = () => {
+    const newCode = document.getElementById("new-room-code-input").value.trim();
+    if (!/^\d{4}$/.test(newCode)) return alert("يرجى إدخال 4 أرقام فقط");
+    state.roomCode = newCode;
+    saveState();
+    document.getElementById("manager-room-code").textContent = state.roomCode;
+    document.getElementById("change-code-modal").classList.add("hidden");
+    initManagerServer();
+    alert(`تم تثبيت الكود الجديد (${newCode}) بنجاح. لن يتغير إلا إذا قمت بتغييره يدوياً.`);
+  };
+
   // ==================== منطق واجهة المدير ====================
   let mgrMap = null, mgrMarker = null, mgrCircle = null;
 
   function openManagerDashboard() {
-    // حفظ حالة دخول المدير في الجلسة حتى لا يخرج عند سحب أو تحديث الصفحة
     sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
-
     if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
     document.getElementById("view-worker").classList.add("hidden");
     document.getElementById("view-manager").classList.remove("hidden");
@@ -556,7 +604,6 @@
     document.getElementById("search-results").classList.add("hidden");
   };
 
-  // الخروج اليدوي فقط عند الضغط على زر خروج
   document.getElementById("btn-exit-admin").onclick = () => {
     sessionStorage.removeItem(ADMIN_SESSION_KEY);
     document.getElementById("view-manager").classList.add("hidden");
@@ -582,7 +629,7 @@
     runAutoScheduler();
     const list = document.getElementById("people-list");
     if (state.people.length === 0) {
-      list.innerHTML = '<div style="font-size:0.84rem; color:#64748b; text-align:center; padding:16px;">بانتظار قيام الموظفين بتسجيل أسمائهم وأرقامهم في التطبيق...</div>';
+      list.innerHTML = '<div style="font-size:0.84rem; color:#64748b; text-align:center; padding:16px;">بانتظار تسجيل الموظفين بالكود الثابت أعلاه...</div>';
       return;
     }
     const today = todayStr();
@@ -599,7 +646,7 @@
         <div class="emp-row" onclick="openEmployeeDetail('${p.phone}')">
           <div class="emp-row-info">
             <b>👤 ${p.name}</b>
-            <span>📞 ${p.phone} • الدوام: ${p.start} - ${p.end}</span>
+            <span>📞 ${p.phone} • الدوام: ${format12h(p.start)} - ${format12h(p.end)}</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             ${statusBadge}
@@ -642,8 +689,8 @@
       return `
         <tr>
           <td>${r.date}</td>
-          <td style="color:#15803d;">${r.enterTime || "---"}</td>
-          <td style="color:#1d4ed8;">${r.exitTime || "---"}</td>
+          <td style="color:#15803d;">${format12h(r.enterTime)}</td>
+          <td style="color:#1d4ed8;">${format12h(r.exitTime)}</td>
           <td>${stateHtml}</td>
           <td>
             <div style="display:flex; gap:4px;">
@@ -659,7 +706,6 @@
     document.getElementById("det-total-late").textContent = `${totalLate} يوم`;
   };
 
-  // ==================== تعديل وحذف سجل يوم محدد من جدول الموظف ====================
   window.openEditRecordModal = (rIdx) => {
     const p = state.people.find(x => x.phone === selectedEmpPhone);
     if (!p || !p.records[rIdx]) return;
@@ -718,9 +764,7 @@
     const rec = p.records[rIdx];
     if (!confirm(`هل تريد حذف سجل يوم (${rec.date}) من جدول ${p.name}؟`)) return;
 
-    if (rec.date === todayStr()) {
-      p.deletedToday = true;
-    }
+    if (rec.date === todayStr()) p.deletedToday = true;
     p.records.splice(rIdx, 1);
     saveState();
     broadcastAllConfigs();
@@ -739,12 +783,18 @@
     p.end = e;
     saveState();
     broadcastAllConfigs();
-    alert(`تم حفظ توقيت ${p.name} (${s} - ${e}) وإرساله لهاتفه`);
+    alert(`تم حفظ توقيت ${p.name} (${format12h(s)} - ${format12h(e)}) وإرساله لهاتفه`);
   };
 
   document.getElementById("btn-delete-emp").onclick = () => {
-    if (!confirm("هل أنت متأكد من حذف هذا الموظف وسجله بالكامل؟")) return;
-    state.people = state.people.filter(x => x.phone !== selectedEmpPhone);
+    const deletedPhone = selectedEmpPhone;
+    if (!confirm("هل أنت متأكد من حذف هذا الموظف نهائياً وإيقاف متابعته؟")) return;
+
+    Object.values(activeConns).forEach(c => {
+      if (c && c.open) c.send({ type: "emp_removed", phone: deletedPhone });
+    });
+
+    state.people = state.people.filter(x => x.phone !== deletedPhone);
     saveState();
     showPeopleList();
   };
@@ -776,7 +826,7 @@
   function handleWorkerEnter(phone, name) {
     const p = upsertWorker(name, phone);
     const today = todayStr();
-    const tNow = nowTimeStr();
+    const tNow = nowTime24();
     let rec = p.records.find(r => r.date === today);
     if (!rec) {
       rec = { date: today, enterTime: "", exitTime: "", status: "waiting", delayText: "" };
@@ -790,10 +840,10 @@
       if (delay) {
         rec.status = "late";
         rec.delayText = delay;
-        notifyManager("حضور متأخر ⚠️", `${p.name} وصل الساعة ${tNow} (تأخر ${delay})`, "late");
+        notifyManager("حضور متأخر ⚠️", `${p.name} وصل الساعة ${format12h(tNow)} (تأخر ${delay})`, "late");
       } else {
         rec.status = "on_time";
-        notifyManager("حضور بالوقت ✅", `${p.name} دخل الزون الساعة ${tNow}`, "enter");
+        notifyManager("حضور بالوقت ✅", `${p.name} دخل الزون الساعة ${format12h(tNow)}`, "enter");
       }
     }
     saveState();
@@ -806,11 +856,14 @@
     const p = state.people.find(x => x.phone === phone.trim());
     if (!p) return;
     const today = todayStr();
-    const tNow = nowTimeStr();
+    const tNow = nowTime24();
     const rec = p.records.find(r => r.date === today);
 
     p.currentlyInside = false;
-    if (rec && rec.enterTime) rec.exitTime = tNow;
+    if (rec && rec.enterTime) {
+      rec.exitTime = tNow;
+      notifyManager("انصراف موظف 🏁", `${p.name} خرج من الزون الساعة ${format12h(tNow)}`, "enter");
+    }
     saveState();
     broadcastAllConfigs();
     if (selectedEmpPhone === p.phone) openEmployeeDetail(p.phone);
@@ -819,17 +872,31 @@
 
   setInterval(runAutoScheduler, 10000);
 
-  // ==================== خادم الاتصال P2P ====================
+  // ==================== خادم الاتصال P2P (للمدير) ====================
   let managerPeer = null;
-  let workerConns = [];
+  let activeConns = {};
+
+  function updateConnectedCount() {
+    const count = Object.values(activeConns).filter(c => c && c.open).length;
+    document.getElementById("connected-workers-count").textContent = `🟢 الهواتف المتصلة الآن: ${count}`;
+  }
 
   function initManagerServer() {
+    if (managerPeer) managerPeer.destroy();
+    activeConns = {};
+    updateConnectedCount();
+
     managerPeer = new Peer("geozone-mgr-" + state.roomCode);
+
     managerPeer.on("connection", (conn) => {
-      workerConns.push(conn);
-      document.getElementById("connected-workers-count").textContent = `🟢 الهواتف المتصلة: ${workerConns.length}`;
-      conn.on("open", () => broadcastAllConfigs());
+      conn.on("open", () => {
+        activeConns[conn.peer] = conn;
+        updateConnectedCount();
+        broadcastAllConfigs();
+      });
       conn.on("data", (data) => {
+        activeConns[conn.peer] = conn;
+        updateConnectedCount();
         if (data.type === "register_worker" && data.phone) {
           upsertWorker(data.name, data.phone);
           broadcastAllConfigs();
@@ -839,13 +906,21 @@
           handleWorkerExit(data.phone);
         }
       });
+      conn.on("close", () => {
+        delete activeConns[conn.peer];
+        updateConnectedCount();
+      });
+    });
+
+    managerPeer.on("disconnected", () => {
+      try { managerPeer.reconnect(); } catch (e) {}
     });
   }
 
   function broadcastAllConfigs() {
     const today = todayStr();
-    workerConns.forEach(c => {
-      if (c.open) {
+    Object.values(activeConns).forEach(c => {
+      if (c && c.open) {
         c.send({
           type: "sync_data",
           lat: state.lat,
@@ -862,11 +937,12 @@
     });
   }
 
-  // ==================== منطق واجهة الموظف ====================
-  let workerPeer = null, mgrConn = null;
+  // ==================== منطق واجهة الموظف (متابعة دائمة تلقائية) ====================
+  let workerPeer = null, mgrConn = null, reconnectTimer = null;
   let wMap = null, wUserMarker = null, wZoneMarker = null, wZoneCircle = null, wRouteLine = null;
   let targetZone = { lat: state.lat, lng: state.lng, radius: state.radius };
   let isInsideZone = false;
+  let currentWorker = null;
 
   function getDistanceMeters(lat1, lon1, lat2, lon2) {
     const R = 6371000;
@@ -893,7 +969,76 @@
     return `حوالي ${driveMins} دقيقة بالسيارة`;
   }
 
+  function connectWorkerToManager() {
+    if (!currentWorker) return;
+    const { name, phone, code } = currentWorker;
+
+    if (mgrConn && mgrConn.open) return;
+
+    const statusEl = document.getElementById("w-conn-status");
+    statusEl.style.color = "#d97706";
+    statusEl.textContent = "🔄 جاري الاتصال بالإدارة...";
+
+    if (!workerPeer || workerPeer.destroyed) {
+      workerPeer = new Peer();
+      workerPeer.on("open", () => dialManager());
+    } else if (workerPeer.open) {
+      dialManager();
+    }
+
+    function dialManager() {
+      if (mgrConn) { try { mgrConn.close(); } catch (e) {} }
+      mgrConn = workerPeer.connect("geozone-mgr-" + code, { reliable: true });
+
+      mgrConn.on("open", () => {
+        statusEl.style.color = "#059669";
+        statusEl.textContent = "🟢 متصل بالإدارة مباشرة";
+        mgrConn.send({ type: "register_worker", name, phone });
+        if (isInsideZone) {
+          mgrConn.send({ type: "auto_enter", name, phone });
+        }
+      });
+
+      mgrConn.on("data", (msg) => {
+        if (msg.type === "emp_removed" && msg.phone === phone) {
+          localStorage.removeItem(WORKER_KEY);
+          currentWorker = null;
+          if (reconnectTimer) clearInterval(reconnectTimer);
+          if (mgrConn) mgrConn.close();
+          document.getElementById("worker-dashboard-card").classList.add("hidden");
+          document.getElementById("worker-setup-card").classList.remove("hidden");
+          alert("تم إيقاف متابعة حسابك من قبل الإدارة.");
+          return;
+        }
+
+        if (msg.type === "sync_data") {
+          targetZone = { lat: msg.lat, lng: msg.lng, radius: msg.radius };
+          if (wZoneMarker) wZoneMarker.setLatLng([msg.lat, msg.lng]);
+          if (wZoneCircle) { wZoneCircle.setLatLng([msg.lat, msg.lng]); wZoneCircle.setRadius(msg.radius); }
+
+          const me = (msg.people || []).find(x => x.phone === phone);
+          if (me) {
+            document.getElementById("w-start-val").textContent = format12h(me.start);
+            document.getElementById("w-end-val").textContent = format12h(me.end);
+            const rec = me.todayRec || {};
+            const recBox = document.getElementById("w-today-record");
+            if (rec.status === "absent") recBox.textContent = "❌ حالة اليوم: مسجل غياب لانتهاء الوقت";
+            else if (rec.status === "late") recBox.textContent = `⚠️ حضور اليوم: ${format12h(rec.enterTime)} (متأخر ${rec.delayText})`;
+            else if (rec.status === "on_time") recBox.textContent = `✅ حضور اليوم: ${format12h(rec.enterTime)} (في الوقت المحدد)`;
+            else recBox.textContent = "⏳ حالة اليوم: بانتظار دخولك حدود الزون";
+          }
+        }
+      });
+
+      mgrConn.on("close", () => {
+        statusEl.style.color = "#dc2626";
+        statusEl.textContent = "⚠️ جاري إعادة الربط بالإدارة...";
+      });
+    }
+  }
+
   function initWorkerDashboard(name, phone, code) {
+    currentWorker = { name, phone, code };
     document.getElementById("worker-setup-card").classList.add("hidden");
     document.getElementById("worker-dashboard-card").classList.remove("hidden");
     document.getElementById("w-display-name").textContent = `👤 ${name} (${phone})`;
@@ -908,37 +1053,13 @@
     }
     setTimeout(() => wMap.invalidateSize(), 200);
 
-    if (workerPeer) workerPeer.destroy();
-    workerPeer = new Peer();
-    workerPeer.on("open", () => {
-      mgrConn = workerPeer.connect("geozone-mgr-" + code);
-      mgrConn.on("open", () => {
-        document.getElementById("w-conn-status").textContent = "🟢 متصل بالإدارة مباشرة";
-        mgrConn.send({ type: "register_worker", name, phone });
-      });
-      mgrConn.on("data", (msg) => {
-        if (msg.type === "sync_data") {
-          targetZone = { lat: msg.lat, lng: msg.lng, radius: msg.radius };
-          if (wZoneMarker) wZoneMarker.setLatLng([msg.lat, msg.lng]);
-          if (wZoneCircle) { wZoneCircle.setLatLng([msg.lat, msg.lng]); wZoneCircle.setRadius(msg.radius); }
-
-          const me = (msg.people || []).find(x => x.phone === phone);
-          if (me) {
-            document.getElementById("w-start-val").textContent = me.start;
-            document.getElementById("w-end-val").textContent = me.end;
-            const rec = me.todayRec || {};
-            const recBox = document.getElementById("w-today-record");
-            if (rec.status === "absent") recBox.textContent = "❌ حالة اليوم: مسجل غياب لانتهاء الوقت";
-            else if (rec.status === "late") recBox.textContent = `⚠️ حضور اليوم: الساعة ${rec.enterTime} (متأخر ${rec.delayText})`;
-            else if (rec.status === "on_time") recBox.textContent = `✅ حضور اليوم: الساعة ${rec.enterTime} (في الوقت المحدد)`;
-            else recBox.textContent = "⏳ حالة اليوم: بانتظار دخولك حدود الزون";
-          }
-        }
-      });
-    });
+    connectWorkerToManager();
+    if (reconnectTimer) clearInterval(reconnectTimer);
+    reconnectTimer = setInterval(connectWorkerToManager, 4000);
 
     if (!navigator.geolocation) return alert("الجهاز لا يدعم GPS");
     navigator.geolocation.watchPosition((pos) => {
+      if (!currentWorker) return;
       const uLat = pos.coords.latitude;
       const uLng = pos.coords.longitude;
       const dist = Math.round(getDistanceMeters(uLat, uLng, targetZone.lat, targetZone.lng));
@@ -998,26 +1119,17 @@
       triggerPinModal();
       return;
     }
-    if (!name || !phone || code.length < 4) return alert("يرجى إدخال الاسم ورقم الهاتف وكود موقع العمل");
+    if (!name || !phone || !/^\d{4}$/.test(code)) return alert("يرجى إدخال الاسم ورقم الهاتف وكود موقع العمل (4 أرقام)");
 
-    localStorage.setItem("geozone_worker_v7", JSON.stringify({ name, phone, code }));
+    localStorage.setItem(WORKER_KEY, JSON.stringify({ name, phone, code }));
     initWorkerDashboard(name, phone, code);
   };
 
-  document.getElementById("btn-worker-edit").onclick = () => {
-    document.getElementById("worker-dashboard-card").classList.add("hidden");
-    document.getElementById("worker-setup-card").classList.remove("hidden");
-  };
-
-  // إذا كان المدير داخل الجلسة، تفتح لوحته مباشرة حتى لو حدث الصفحة
   if (sessionStorage.getItem(ADMIN_SESSION_KEY) === "1") {
     openManagerDashboard();
   } else {
-    const savedWorker = JSON.parse(localStorage.getItem("geozone_worker_v7") || "null");
+    const savedWorker = JSON.parse(localStorage.getItem(WORKER_KEY) || "null");
     if (savedWorker && savedWorker.name && savedWorker.phone && savedWorker.code) {
-      document.getElementById("worker-name-input").value = savedWorker.name;
-      document.getElementById("worker-phone-input").value = savedWorker.phone;
-      document.getElementById("worker-room-input").value = savedWorker.code;
       initWorkerDashboard(savedWorker.name, savedWorker.phone, savedWorker.code);
     }
   }
